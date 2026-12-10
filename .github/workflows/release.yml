@@ -18,7 +18,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          cp index.html madalin-stunt-cars.html
+          cp "Madalin Stunt Cars.html" madalin-stunt-cars.html
           cp "Madalin Cars multiplayer.html" madalin-cars-multiplayer.html
           gh release create "$TAG" madalin-stunt-cars.html madalin-cars-multiplayer.html \
             --title "Madalin Cars Launchers $TAG" \

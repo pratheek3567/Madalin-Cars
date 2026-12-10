@@ -8,7 +8,7 @@ Unofficial launchers that open **Madalin Stunt Cars 2** and **Madalin Cars Multi
 
 | File | Game |
 |---|---|
-| `index.html` | Madalin Stunt Cars 2 |
+| `Madalin Stunt Cars.html` | Madalin Stunt Cars 2 |
 | `Madalin Cars multiplayer.html` | Madalin Cars Multiplayer |
 
 ## What they do
@@ -24,7 +24,7 @@ Unofficial launchers that open **Madalin Stunt Cars 2** and **Madalin Cars Multi
 
 ## Play
 
-- **Online:** open the launcher's web address. The multiplayer game is at `/Madalin%20Cars%20multiplayer.html`.
+- **Online:** open the launcher's web address for Madalin Stunt Cars 2. The multiplayer game is at `/Madalin%20Cars%20multiplayer.html`.
 - **From your computer:** download a file from the latest release, then double-click it. If your browser says JavaScript is blocked for the file, choose to always allow it, then reload.
 
 The first load downloads the whole game, which is large, so it takes a little while. After that it starts much faster.
