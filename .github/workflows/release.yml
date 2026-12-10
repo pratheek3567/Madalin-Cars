@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a version tag (like v1.0) publishes a release with the page as a download.
+# Pushing a version tag (like v1.0) publishes a release with the pages as downloads.
 on:
   push:
     tags: ['v*']
@@ -19,6 +19,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cp index.html madalin-stunt-cars.html
-          gh release create "$TAG" madalin-stunt-cars.html \
-            --title "Madalin Stunt Cars 2 Launcher $TAG" \
-            --notes "Download **madalin-stunt-cars.html** and double-click it to play. Unofficial launcher: Madalin Stunt Cars 2 is made by Madalin Games and loads from their site, madalingames.com."
+          cp "Madalin Cars multiplayer.html" madalin-cars-multiplayer.html
+          gh release create "$TAG" madalin-stunt-cars.html madalin-cars-multiplayer.html \
+            --title "Madalin Cars Launchers $TAG" \
+            --notes "Download **madalin-stunt-cars.html** (Madalin Stunt Cars 2) or **madalin-cars-multiplayer.html** (Madalin Cars Multiplayer) and double-click it to play. Unofficial launchers: both games are made by Madalin Games."
