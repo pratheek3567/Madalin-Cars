@@ -15,6 +15,10 @@ An unofficial launcher that opens **Madalin Stunt Cars 2** with nothing else on 
 | **No stuck keys** | If the page loses the keyboard for a moment, held keys are let go, so the car doesn't keep braking or reversing. |
 | **Works where the game is blocked** | Opens on many networks that block game sites. |
 
+## Also here
+
+`Madalin Cars multiplayer.html` is an alternative: Madalin Cars Multiplayer, from a friend's copy of the game. It isn't part of the releases.
+
 ## Play
 
 - **Online:** open the launcher's web address.
