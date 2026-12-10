@@ -18,7 +18,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          cp "Madalin Stunt Cars.html" madalin-stunt-cars.html
+          cp "Madalin Stunt Cars (USE THIS VERSION).html" madalin-stunt-cars.html
           gh release create "$TAG" madalin-stunt-cars.html \
             --title "Madalin Stunt Cars 2 Launcher $TAG" \
             --notes "Download **madalin-stunt-cars.html** and double-click it to play. Unofficial launcher: Madalin Stunt Cars 2 is made by Madalin Games."

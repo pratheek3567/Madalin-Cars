@@ -22,7 +22,8 @@ An unofficial launcher that opens **Madalin Stunt Cars 2** with nothing else on 
 ## Play
 
 - **Online:** open the launcher's web address.
-- **From your computer:** download `madalin-stunt-cars.html` from the latest release, then double-click it. If your browser says JavaScript is blocked for the file, choose to always allow it, then reload.
+- **From your computer:** download `Madalin Stunt Cars (USE THIS VERSION).html` from this page, then open it in Chrome.
+- **On a Chromebook:** open the file in Chrome itself (right-click it in Files, then **Open with** → **Chrome**). The Files app's preview never runs JavaScript, so the game can't start there. If JavaScript is turned off for files on your Chromebook, play online instead.
 
 The first load downloads the whole game, which is large, so it takes a little while. After that it starts much faster.
 
