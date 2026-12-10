@@ -30,5 +30,4 @@ The first load downloads the whole game, which is large, so it takes a little wh
 
 - If it's laggy, press **Alt+G** for **Fast**, lower the graphics in the game's own settings, and close other tabs.
 - **Alt+F** or **F11** for full screen.
-- In the game, **S** or **↓** brakes and then reverses; **Space** is the handbrake.
 - If it gets stuck loading, refresh the page. A server that has been asleep can take up to a minute to wake up the first time.
