@@ -1,17 +1,10 @@
-# Madalin Cars: Launchers
+# Madalin Stunt Cars: Launcher
 
-Unofficial launchers that open **Madalin Stunt Cars 2** and **Madalin Cars Multiplayer** with nothing else on the page.
+An unofficial launcher that opens **Madalin Stunt Cars 2** with nothing else on the page.
 
-> Both games are made by **Madalin Games** and belong to them. This project is not made by or connected to Madalin Games. Find their games at [madalingames.com](https://www.madalingames.com/).
+> Madalin Stunt Cars 2 is made by **Madalin Games** and belongs to them. This project is not made by or connected to Madalin Games. Find their games at [madalingames.com](https://www.madalingames.com/).
 
-## The games
-
-| File | Game |
-|---|---|
-| `Madalin Stunt Cars.html` | Madalin Stunt Cars 2 |
-| `Madalin Cars multiplayer.html` | Madalin Cars Multiplayer |
-
-## What they do
+## What it does
 
 | | |
 |---|---|
@@ -20,12 +13,12 @@ Unofficial launchers that open **Madalin Stunt Cars 2** and **Madalin Cars Multi
 | **Fast loading** | Downloads quickly, and loads almost instantly the next time because the game is kept in your browser. |
 | **Graphics setting** | **Fast**, **Normal** or **Sharp**, at the top right when the game opens, or press **Alt+G** any time. Fast runs best on slow computers; Sharp looks best. |
 | **No stuck keys** | If the page loses the keyboard for a moment, held keys are let go, so the car doesn't keep braking or reversing. |
-| **Works where the games are blocked** | Opens on many networks that block game sites. |
+| **Works where the game is blocked** | Opens on many networks that block game sites. |
 
 ## Play
 
-- **Online:** open the launcher's web address for Madalin Stunt Cars 2. The multiplayer game is at `/Madalin%20Cars%20multiplayer.html`.
-- **From your computer:** download a file from the latest release, then double-click it. If your browser says JavaScript is blocked for the file, choose to always allow it, then reload.
+- **Online:** open the launcher's web address.
+- **From your computer:** download `madalin-stunt-cars.html` from the latest release, then double-click it. If your browser says JavaScript is blocked for the file, choose to always allow it, then reload.
 
 The first load downloads the whole game, which is large, so it takes a little while. After that it starts much faster.
 
