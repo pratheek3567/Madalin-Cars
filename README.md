@@ -14,6 +14,7 @@ An unofficial launcher that opens **Madalin Stunt Cars 2** with nothing else on 
 | **Graphics setting** | **Fast**, **Normal** or **Sharp**, at the top right when the game opens, or press **Alt+G** any time. Fast runs best on slow computers; Sharp looks best. |
 | **No stuck keys** | If the page loses the keyboard for a moment, held keys are let go, so the car doesn't keep braking or reversing. |
 | **Works where the game is blocked** | Opens on many networks that block game sites. |
+| **Online multiplayer** | The game's **Multiplayer** works too: join a room or make your own. |
 
 ## Also here
 
