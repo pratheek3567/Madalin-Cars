@@ -29,6 +29,13 @@
   .tab .snd { border:0; background:transparent; color:var(--muted); padding:0 3px; font-size:12px; border-radius:6px; line-height:20px; flex:none; }
   .tab .snd:hover { background:#2c3140; color:var(--text); filter:none; }
   .tab.dragging { opacity:.45; }
+  #tabMenu { position:fixed; z-index:60; min-width:190px; padding:5px; background:var(--card); border:1px solid var(--line); border-radius:10px;
+             box-shadow:0 8px 24px rgba(0,0,0,.45); }
+  #tabMenu button { display:flex; justify-content:space-between; gap:16px; width:100%; text-align:left; background:transparent; border:0; color:var(--text);
+                    font-size:13px; font-weight:400; padding:7px 10px; border-radius:6px; }
+  #tabMenu button:hover:not(:disabled) { background:#262b36; filter:none; }
+  #tabMenu button:disabled { color:var(--muted); opacity:.6; }
+  #tabMenu kbd { color:var(--muted); font:12px inherit; background:none; border:0; padding:0; }
   .tab .busy { width:10px; height:10px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%;
                animation:spin .8s linear infinite; flex:none; }
   #newTab { background:transparent; color:var(--muted); border:0; font-size:20px; padding:2px 10px 6px; font-weight:400; line-height:1; }
@@ -272,7 +279,6 @@ body.only #playBtn{display:none!important}
   </div>
   <p class="note" id="vpnPublicNote" hidden>Picks a working free proxy from public lists and changes to another when it stops working.
     Free proxies are slow and run by strangers: they can't read your pages (HTTPS is encrypted in this file) but can see which sites you visit.</p>
-  <label class="chk"><input type="checkbox" id="vpnRotate"> Switch between public relays</label>
   <div class="vrow">
     <button type="button" class="ghost" id="vpnCheck">What sites see</button>
     <button type="button" class="ghost" id="vpnNew" title="Use another relay (and another free proxy)">New route</button>
@@ -302,6 +308,7 @@ body.only #playBtn{display:none!important}
 <noscript><div style="font:16px/1.5 system-ui,sans-serif;color:#fff;background:#111;padding:24px;position:fixed;inset:0;z-index:99"><p><b>Madalin Stunt Cars 2 can't start here: JavaScript is off for this file.</b></p><p>Play it online instead: <a style="color:#8ab4ff" href="https://madalin-cars.vercel.app/">madalin-cars.vercel.app/</a></p><p>On a Chromebook, a file opened from the Files app's preview never runs JavaScript. Open the file in Chrome instead: right-click it in Files, then <b>Open with</b> → <b>Chrome</b>.</p></div></noscript>
 <div id="gq" class="fade" title="How sharp the game looks. Sharper is slower.">Graphics<button type="button" data-q="fast">Fast</button><button type="button" data-q="normal">Normal</button><button type="button" data-q="sharp">Sharp</button><small>Alt+G</small></div>
 <div id="credit">Unofficial launcher. Madalin Stunt Cars 2 is made by Madalin Games. <a href="https://www.madalingames.com/" target="_blank" rel="noopener">madalingames.com</a></div>
+<div id="tabMenu" role="menu" hidden></div>
 <div id="fullBlocked" role="alert" hidden><div class="grow"><b>Full mode looks blocked on this computer.</b><br>Chrome (often a school or work setting) won't open your server's pages inside this file. Private mode loads pages a different way and usually still works.</div>
   <button type="button" id="fullBlockedGo">Open in Private mode</button><button type="button" class="ghost" id="fullBlockedX" aria-label="Close">&#215;</button></div>
 <div id="stage">
@@ -318,17 +325,12 @@ body.only #playBtn{display:none!important}
       <form id="setupForm" class="fields">
         <input type="text" id="serverInput" placeholder="https://" autocomplete="off">
         <input type="password" id="passInput" placeholder="Password" autocomplete="current-password">
-        <label class="note" for="relayInput">Relay for Private mode. Leave empty to use your server's relay, or pick a public relay
-          (the password is still checked with your server first):</label>
-        <input type="text" id="relayInput" list="relayList" placeholder="Your server's relay" autocomplete="off">
-        <datalist id="relayList">
-          <option value="wss://wisp.mercurywork.shop/">Public relay 1</option>
-          <option value="wss://anura.pro/">Public relay 2</option>
-        </datalist>
         <button type="submit" id="setupBtn">Connect</button>
       </form>
-      <p class="note">A public relay can't read your pages (pages are encrypted inside this file), but it can see which sites you visit.</p>
       <p class="err" id="setupErr"></p>
+      <p class="note" id="noServerRow" hidden>Your server isn't answering right now. <button type="button" class="ghost" id="noServerBtn">Continue without a server</button><br>
+         Private mode then goes through free public relays, with no password. Full mode and the experimental engines need a server.
+         To use your server again later: Settings (Alt+S) → Technical → Change server.</p>
       <p class="note" id="setupWait" hidden>Checking the password… A sleeping server can take up to a minute to wake up.</p>
       <p class="note" id="saveNote" hidden>This copy is open somewhere that can't save anything (a data: link, or inside another page that blocks saving), so
          you'll enter these again each time, and bookmarks and history last only until you close it.</p>
@@ -416,6 +418,8 @@ body.only #playBtn{display:none!important}
               <label class="switch"><input type="checkbox" id="gameToggle" checked aria-label="Game while pages load"><span></span></label></div>
             <div class="srow"><div class="what"><b>Close the game when the page is ready</b><span>Goes straight to your page as soon as it has loaded. Off: the game stays until you close it (Esc, Close game, or Alt+A).</span></div>
               <label class="switch"><input type="checkbox" id="gameAutoToggle" aria-label="Close the game when the page is ready"><span></span></label></div>
+            <div class="srow"><div class="what"><b>Back up settings</b><span>Saves your bookmarks, history and settings to a file, to bring them back later or to another copy of this file. Your password isn't in it.</span></div>
+              <div style="display:flex;gap:6px;flex:none"><button type="button" class="ghost" id="backupSave">Save backup</button><button type="button" class="ghost" id="backupLoad">Restore</button></div></div>
           </div>
         </section>
 
@@ -426,6 +430,8 @@ body.only #playBtn{display:none!important}
             <span class="k"><kbd>Alt</kbd>+<kbd>&#8592;</kbd> / <kbd>&#8594;</kbd></span><span>Back / forward</span>
             <span class="k"><kbd>Alt</kbd>+<kbd>T</kbd></span><span>New tab</span>
             <span class="k"><kbd>Alt</kbd>+<kbd>W</kbd></span><span>Close tab</span>
+            <span class="k"><kbd>Alt</kbd>+<kbd>U</kbd></span><span>Reopen the last closed tab</span>
+            <span class="k"><kbd>Alt</kbd>+<kbd>M</kbd></span><span>Mute or unmute the tab (or right-click the tab)</span>
             <span class="k"><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>9</kbd></span><span>Switch tab</span>
             <span class="k"><kbd>Alt</kbd>+<kbd>R</kbd></span><span>Home</span>
             <span class="k"><kbd>Alt</kbd>+<kbd>A</kbd></span><span>Back to the page (from Home or Settings)</span>
@@ -2028,7 +2034,7 @@ return api;
   // The relay server this file uses unless you pick another with "Change server".
   var DEFAULT_SERVER = 'https://simple-proxy-xsjo.onrender.com';
   // This version (tools/build.js fills it in) and where newer ones are published.
-  var BUILD = {"id":"ec6efd24c5a3","date":"2026-12-11"};
+  var BUILD = {"id":"74dedbbca4fe","date":"2026-12-11"};
   var UPDATE_AUTO = false;   // look for a newer version once a day
   var UPDATE_BASE = '';
   // Only used by the unbuilt source file; the built index.html has libcurl.js inside it.
@@ -2089,7 +2095,10 @@ return api;
   var token = load(KEY.token);               // null = not set up yet, '' = no password
   var mode = load(KEY.mode) === 'server' ? 'server' : 'curl';
   var engine = ENGINES[load(KEY.engine)] ? load(KEY.engine) : 'ddg';
-  var relayCustom = normalizeRelay(load(KEY.relay)); // '' = use the server's own relay
+  // Always your server's relay; public relays only take over by themselves while it's down.
+  // (Older versions let you pick a relay; that choice is dropped.)
+  var relayCustom = '';
+  if (load(KEY.relay)) store(KEY.relay, null);
   var runScripts = true;         // Private mode runs site scripts (on unless turned off)
   var adblockOn = false;          // block ads and trackers in Private mode (on unless turned off)
   var backupOn = load(KEY.backup) !== '0';            // a public relay while your server is asleep (on unless turned off)
@@ -2098,10 +2107,13 @@ return api;
   server = "https://simple-proxy-xsjo.onrender.com"; token = "";
   relayCustom = "wss://simple-proxy-xsjo.onrender.com/wisp/game/";
   var configured = true;
+  // Chosen "Continue without a server": no password (there's no server to protect), public relays only.
+  if (!server && load(KEY.server) === '') configured = true;
   var pwGate = null;   // set while a saved password is being confirmed
   // Your server stopped answering (asleep too long, suspended by its host, blocked):
   // Private mode goes through the public relays until it answers again.
   var serverDown = false, downChecking = false, serverProbed = false;
+  if (!server) serverDown = true;                  // no server at all: always the public relays
   var OFFLINE = '\u0000offline', REFUSED = '\u0000refused';
   var KEY_VERIFY = 'simpleProxyCurl.pwVerify';   // proves this computer once logged in (not the password)
   function verifier(s, key) { return sha256hex('verify:' + s + ':' + key); }
@@ -2109,19 +2121,21 @@ return api;
   // or a free public one), so sites see that address instead of the relay's.
   var vpn = (function () { try { return JSON.parse(load(KEY.vpn)) || {}; } catch (e) { return {}; } })();
   vpn = { on: !!vpn.on, type: vpn.type === 'public' ? 'public' : 'socks', addr: String(vpn.addr || ''),
-          user: String(vpn.user || ''), pass: String(vpn.pass || ''), rotate: !!vpn.rotate };
-  // Public Wisp relays (list from HORIZON, a GUST-based single-file proxy). Some networks block
-  // some of them, so the file checks which answer here and uses the fastest first.
-  var RELAY_POOL = ['wss://wisp.mercurywork.shop/', 'wss://anura.pro/', 'wss://motor-cycle-part.org/wisp/', 'wss://mages.io/wisp/',
+          user: String(vpn.user || ''), pass: String(vpn.pass || ''), rotate: false };   // public relays aren't picked by hand any more
+  // Public Wisp relays (from GUST, HORIZON and holyWisp), best first: the first three also reach
+  // Reddit and Agar.io, which block the older ones. Some networks block some relays, so the file
+  // checks which answer here and orders them by speed, keeping this order unless one is much slower.
+  var RELAY_POOL = ['wss://wisp.freewisp.org/', 'wss://holywisp.fracit.al/', 'wss://freewisp.org/',
+                    'wss://anura.pro/', 'wss://wisp.mercurywork.shop/', 'wss://motor-cycle-part.org/wisp/', 'wss://mages.io/wisp/',
                     'wss://definitelyscience.com/wisp/', 'wss://lichology.com/wisp/', 'wss://wisp.terbiumon.top/wisp/'];
-  var PUBLIC_RELAYS = RELAY_POOL.slice(0, 2);       // until the check below has finished
-  var KEY_RANK = 'simpleProxyCurl.relayRank';
+  var PUBLIC_RELAYS = RELAY_POOL.slice(0, 3);       // until the check below has finished
+  var KEY_RANK = 'simpleProxyCurl.relayRank2';
   var rankFresh = false;
   try {
     var savedRank = JSON.parse(load(KEY_RANK));
     if (savedRank && savedRank.list && savedRank.list.length) {
       PUBLIC_RELAYS = savedRank.list.filter(function (u) { return RELAY_POOL.indexOf(u) >= 0; });
-      if (!PUBLIC_RELAYS.length) PUBLIC_RELAYS = RELAY_POOL.slice(0, 2);
+      if (!PUBLIC_RELAYS.length) PUBLIC_RELAYS = RELAY_POOL.slice(0, 3);
       rankFresh = Date.now() - savedRank.at < 6 * 3600 * 1000;
     }
   } catch (e) {}
@@ -2141,7 +2155,9 @@ return api;
       });
     })).then(function (r) {
       ranking = null;
-      var ok = r.filter(Boolean).sort(function (a, b) { return a.ms - b.ms; }).map(function (x) { return x.u; });
+      // Each place down the list counts as 150 ms slower.
+      var score = function (x) { return x.ms + RELAY_POOL.indexOf(x.u) * 150; };
+      var ok = r.filter(Boolean).sort(function (a, b) { return score(a) - score(b); }).map(function (x) { return x.u; });
       if (DEBUG) console.log('[simple-proxy] public relays here, fastest first:', JSON.stringify(r.filter(Boolean)));
       if (ok.length) { PUBLIC_RELAYS = ok; backupIdx = 0; backupTries = 0; store(KEY_RANK, JSON.stringify({ at: Date.now(), list: ok })); }
       return ok;
@@ -2285,7 +2301,7 @@ return api;
       serverProbed = true;
       if (!(await serverAnswers(10000))) markServerDown('no answer');
     }
-    if (serverDown && backupOn && !vpn.rotate && relayOnServer()) { ticketAt = Date.now(); return backupRelay(); }
+    if (serverDown && (backupOn || !server) && !vpn.rotate && relayOnServer()) { ticketAt = Date.now(); return backupRelay(); }
     var target = vpn.rotate ? rotTarget() : relayCustom;
     if (target) { ticketAt = Date.now(); return target; }          // a public relay needs no ticket
     if (onBackup()) { ticketAt = Date.now(); return backupRelay(); }
@@ -2348,7 +2364,7 @@ return api;
     if (Date.now() >= backupUntil) toast("Your server is waking up. Using a public relay until it's ready.");
     backupUntil = Date.now() + 10 * 60 * 1000; serverBack = false;
   }
-  function relayOnServer() { return !!server && (!relayCustom || hostOf(relayCustom) === hostOf(server)); }
+  function relayOnServer() { return server ? (!relayCustom || hostOf(relayCustom) === hostOf(server)) : !relayCustom; }
   function markServerDown(why) {
     if (!server || serverDown) return;
     serverDown = true;
@@ -2368,7 +2384,7 @@ return api;
     finally { clearTimeout(limit); }
   }
   async function checkServerBack() {
-    if (!serverDown || downChecking) return;
+    if (!server || !serverDown || downChecking) return;
     downChecking = true;
     var ok = await serverAnswers(60000);
     downChecking = false;
@@ -2806,7 +2822,6 @@ return api;
     $('vpnType').value = vpn.type;
     $('vpnSocks').hidden = vpn.type !== 'socks';
     $('vpnPublicNote').hidden = vpn.type !== 'public';
-    $('vpnRotate').checked = vpn.rotate;
     if (document.activeElement !== $('vpnAddr')) $('vpnAddr').value = vpn.addr;
     if (document.activeElement !== $('vpnUser')) $('vpnUser').value = vpn.user;
     if (document.activeElement !== $('vpnPass')) $('vpnPass').value = vpn.pass;
@@ -2857,11 +2872,6 @@ return api;
       if (vpn.on) setVpnOn(true); else drawVpn();
     });
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); this.blur(); if (!vpn.on && socksUrl()) setVpnOn(true); } });
-  });
-  $('vpnRotate').addEventListener('change', function () {
-    vpn.rotate = this.checked;
-    store(KEY.vpn, JSON.stringify(vpn));
-    if (curlReady) { awake = null; refreshTicket().then(updateStatus, function () {}); }
   });
   $('vpnNew').addEventListener('click', function () {
     relayIdx++;
@@ -2966,6 +2976,38 @@ return api;
     $('clearHistory').hidden = visits.length === 0;
   }
 
+  // Settings backup: everything this file keeps, except the password and what's only about this computer.
+  var NOT_BACKED_UP = /\.(token|pwVerify|relayRank|updateCheck)$/;
+  $('backupSave').addEventListener('click', function () {
+    var data = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^simpleProxyCurl\./.test(k) && !NOT_BACKED_UP.test(k)) data[k] = localStorage.getItem(k); } }
+    catch (e) { toast("This copy can't read its saved settings (it can't save anything here)."); return; }
+    var blob = new Blob([JSON.stringify({ app: 'simple-proxy-backup', saved: new Date().toISOString(), data: data }, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'simple-proxy-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    toast('Backup saved: ' + Object.keys(data).length + ' settings.');
+  });
+  $('backupLoad').addEventListener('click', function () {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = function () {
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      file.text().then(function (text) {
+        var j = JSON.parse(text);
+        if (!j || j.app !== 'simple-proxy-backup' || typeof j.data !== 'object') throw new Error('not a backup');
+        var n = 0;
+        Object.keys(j.data).forEach(function (k) {
+          if (/^simpleProxyCurl\./.test(k) && !NOT_BACKED_UP.test(k) && typeof j.data[k] === 'string') { localStorage.setItem(k, j.data[k]); n++; }
+        });
+        toast('Restored ' + n + ' settings. Loading again…');
+        setTimeout(function () { location.reload(); }, 1200);
+      }).catch(function () { toast("That file isn't a backup from this app."); });
+    };
+    inp.click();
+  });
   $('clearHistory').addEventListener('click', function () {
     visits = []; store(KEY.history, null); renderLists();
   });
@@ -2980,6 +3022,38 @@ return api;
 
   function active() { return tabs.find(function (t) { return t.id === activeId; }); }
   var dragTab = null;
+  var closedTabs = [];             // recently closed tabs' addresses, newest last (Alt+U reopens)
+  function reopenTab() {
+    var url = closedTabs.pop();
+    if (url) newTab(url); else toast('No closed tabs to reopen.');
+  }
+  function showTabMenu(t, x, y) {
+    var m = $('tabMenu');
+    var items = [
+      ['Reload', '', !t.frame, function () { switchTo(t); reload(t); }],
+      ['Duplicate', '', !t.url, function () { newTab(t.url); }],
+      [t.muted ? 'Unmute tab' : 'Mute tab', 'Alt+M', false, function () { setMuted(t, !t.muted); }],
+      ['Close tab', 'Alt+W', false, function () { closeTab(t); }],
+      ['Reopen closed tab', 'Alt+U', !closedTabs.length, reopenTab],
+    ];
+    m.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.disabled = it[2]; b.setAttribute('role', 'menuitem');
+      b.innerHTML = '<span></span><kbd></kbd>';
+      b.firstChild.textContent = it[0]; b.lastChild.textContent = it[1];
+      b.addEventListener('click', function () { hideTabMenu(); it[3](); });
+      m.appendChild(b);
+    });
+    m.hidden = false;
+    var w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
+    m.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
+  }
+  function hideTabMenu() { $('tabMenu').hidden = true; }
+  document.addEventListener('mousedown', function (e) { if (!$('tabMenu').hidden && !$('tabMenu').contains(e.target)) hideTabMenu(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTabMenu(); }, true);
+  window.addEventListener('blur', hideTabMenu);
   // Mute: the tab's page silences its videos, sounds and Web Audio (and stays silent on new pages).
   function setMuted(t, on) {
     if (!t) return;
@@ -3006,8 +3080,8 @@ return api;
       else if (e.target.classList.contains('snd')) setMuted(t, !t.muted);
       else switchTo(t);
     });
-    // Right-click a tab: mute or unmute it.
-    t.el.addEventListener('contextmenu', function (e) { e.preventDefault(); setMuted(t, !t.muted); });
+    // Right-click a tab: its menu.
+    t.el.addEventListener('contextmenu', function (e) { e.preventDefault(); showTabMenu(t, e.clientX, e.clientY); });
     // Drag a tab to move it.
     t.el.draggable = true;
     t.el.addEventListener('dragstart', function (e) {
@@ -3040,6 +3114,7 @@ return api;
     var i = tabs.indexOf(t);
     if (i < 0) return;
     t.navId++;
+    if (t.url) { closedTabs.push(t.url); if (closedTabs.length > 20) closedTabs.shift(); }
     freeBlobs(t);
     closeDoc(t);
     discardParked(t);
@@ -3239,7 +3314,7 @@ return api;
     }
     setStatus('warn', 'Starting…');
     startCurl().then(function () {
-      setStatus('ok', 'Private mode · ready · relay ' + relayHost() + (serverDown ? " (your server isn't answering)" : ''));
+      setStatus('ok', 'Private mode · ready · relay ' + relayHost() + (!server ? ' (public relay, no server)' : serverDown ? " (your server isn't answering)" : ''));
     }, function (e) { setStatus('bad', e.message); });
   }
 
@@ -3276,7 +3351,7 @@ return api;
 
   $('setupForm').addEventListener('submit', async function (e) {
     e.preventDefault();
-    var raw = $('serverInput').value.trim(), rawRelay = $('relayInput').value.trim();
+    var raw = $('serverInput').value.trim(), rawRelay = '';
     var s = normalizeServer(raw), r = normalizeRelay(rawRelay);
     if (raw && !s) { $('setupErr').textContent = "The server doesn't look like a web address."; return; }
     if (rawRelay && !r) { $('setupErr').textContent = "The relay doesn't look like a wss:// address."; return; }
@@ -3295,7 +3370,7 @@ return api;
     } else if (!problem) store(KEY_VERIFY, await verifier(s, key));
     $('setupBtn').disabled = false;
     $('setupBtn').textContent = 'Connect';
-    if (problem) { $('setupErr').textContent = problem; $('passInput').focus(); return; }
+    if (problem) { $('setupErr').textContent = problem; $('passInput').focus(); probeSetupServer(); return; }
     store(KEY.relay, r || null);
     store(KEY.server, s);
     // The password is asked each time the file is opened, unless it's saved.
@@ -3311,6 +3386,32 @@ return api;
     if (down) markServerDown('at setup');
     if (curlReady) curlReady.then(refreshTicket, function () {});
   });
+
+  $('noServerBtn').addEventListener('click', function () {
+    store(KEY.server, ''); store(KEY.token, null); store(KEY.relay, null);
+    if (mode === 'server') { mode = 'curl'; store(KEY.mode, mode); }
+    server = ''; serverHost = ''; token = ''; relayCustom = ''; configured = true; serverDown = true; pwGate = null; awake = null;
+    $('setupErr').textContent = '';
+    showApp();
+    toast('Using free public relays. Pages open in Private mode.');
+    watchForServer();
+    if (curlReady) curlReady.then(refreshTicket, function () {});
+  });
+
+  // Without a server: check the usual one now and then, and say when it answers again.
+  function watchForServer() {
+    if (server) return;
+    var ctrl = new AbortController(), limit = setTimeout(function () { ctrl.abort(); }, 30000);
+    fetch(DEFAULT_SERVER + '/__proxy/health', { cache: 'no-store', signal: ctrl.signal })
+      .then(function (r) { return r.ok; }, function () { return false; })
+      .then(function (ok) {
+        clearTimeout(limit);
+        if (server) return;
+        if (ok) toast('Your server is answering again. Settings (Alt+S) → Technical → Change server to use it.');
+        else setTimeout(watchForServer, 10 * 60 * 1000);
+      });
+  }
+  if (!server && configured) setTimeout(watchForServer, 5000);
 
   // Returns why the password doesn't work, or '' only when the server said it's right.
   // offline: what to return when the server can't be reached (for a saved password).
@@ -3697,6 +3798,19 @@ return api;
       if (!type || type.includes('html') || type.includes('xml+xhtml')) {
         var html = await r.text();
         if (my !== t.navId) return;
+        // Reddit refuses shared relays ("blocked by network security"). Redlib, a lighter
+        // Reddit site, shows the same posts and comments from its own server.
+        if (/(^|\.)reddit\.com$/i.test(hostOf(finalUrl)) && (r.status === 403 && /blocked by network security|whoa there, pardner/i.test(html.slice(0, 200000)) ||
+            /<title>[^<]*prove your humanity/i.test(html.slice(0, 20000)))) {
+          setLoading(t, 'Reddit blocks this relay. Opening the page in Redlib…');
+          var alt = await redditAlt(finalUrl);
+          if (my !== t.navId) return;
+          if (alt) {
+            toast('Reddit blocks shared relays, so this opened in Redlib (' + hostOf(alt) + '), which shows the same posts.');
+            clearTimeout(slow);
+            return go(t, { url: alt }, false);
+          }
+        }
         if (srch && looksBlocked(html, finalUrl, !!req.search)) {
           if (DEBUG) console.log('[simple-proxy] search blocked', finalUrl);
           if (nextSearch(t, srch)) return;
@@ -3724,6 +3838,29 @@ return api;
       clearTimeout(slow);
       if (my === t.navId) setLoading(t, '');
     }
+  }
+
+  /* ------------------------------------------------- Reddit */
+  // Public Redlib sites (github.com/redlib-org/redlib-instances), tried in turn; the last one
+  // that worked goes first next time.
+  var REDLIB = ['https://redlib.privadency.com', 'https://redlib.reallyaweso.me', 'https://redlib.utilibre.org',
+                'https://redlib.hbubli.cc', 'https://safereddit.com', 'https://redlib.catsarch.com'];
+  var KEY_REDLIB = 'simpleProxyCurl.redlib';
+  async function redditAlt(url) {
+    var u; try { u = new URL(url); } catch (e) { return null; }
+    var path = u.pathname + u.search;
+    var last = load(KEY_REDLIB), list = REDLIB.slice();
+    if (last && list.indexOf(last) > 0) { list.splice(list.indexOf(last), 1); list.unshift(last); }
+    for (var i = 0; i < list.length; i++) {
+      var ctrl = new AbortController(), limit = setTimeout(function () { ctrl.abort(); }, 9000);
+      try {
+        var r = await curlFetch(list[i] + path, { signal: ctrl.signal, headers: { Accept: 'text/html' } });
+        var ok = r.status === 200 && /html/i.test(r.headers.get('content-type') || '');
+        try { r.body && r.body.cancel(); } catch (e) {}
+        if (ok) { store(KEY_REDLIB, list[i]); return list[i] + path; }
+      } catch (e) {} finally { clearTimeout(limit); }
+    }
+    return null;
   }
 
   /* ------------------------------------------------- YouTube */
@@ -7420,6 +7557,7 @@ return api;
     if (key === 't' || key === 'T') { newTab(); return true; }
     if (key === 'w' || key === 'W') { closeTab(active()); return true; }
     if (key === 'm' || key === 'M') { setMuted(active(), !(active() || {}).muted); return true; }
+    if (key === 'u' || key === 'U') { reopenTab(); return true; }
     if (/^[1-9]$/.test(key)) {
       var i = key === '9' ? tabs.length - 1 : Number(key) - 1;
       if (tabs[i]) switchTo(tabs[i]);
@@ -7787,7 +7925,17 @@ return api;
 
   /* -------------------------------------------------------------- start */
 
+  // Shows "Continue without a server" only while the server isn't answering.
+  function probeSetupServer() {
+    var s = normalizeServer($('serverInput').value.trim()) || server || DEFAULT_SERVER;
+    var ctrl = new AbortController(), limit = setTimeout(function () { ctrl.abort(); }, 12000);
+    fetch(s + '/__proxy/health', { cache: 'no-store', signal: ctrl.signal })
+      .then(function (r) { return r.ok; }, function () { return false; })
+      .then(function (ok) { clearTimeout(limit); $('noServerRow').hidden = ok; });
+  }
   function showSetup() {
+    $('noServerRow').hidden = true;
+    setTimeout(probeSetupServer, 0);
     $('app').hidden = true;
     $('chrome').hidden = true;
     $('frames').hidden = true;
@@ -7795,7 +7943,6 @@ return api;
     $('setup').hidden = false;
     $('saveNote').hidden = canStore;
     $('serverInput').value = server || DEFAULT_SERVER;
-    $('relayInput').value = relayCustom;
     // Set up before, but the password wasn't saved: just ask for it.
     var known = load(KEY.server) !== null && !!server;
     $('setupTitle').textContent = known ? 'Enter your password' : 'Connect to your relay server';
@@ -7822,7 +7969,7 @@ return api;
     // A saved password is checked with the server each time the file opens; pages wait
     // for it. If the server says no (the password was changed) or can't confirm it,
     // the file locks itself until the password is entered again.
-    pwGate = Promise.resolve(null).then(function (problem) {
+    if (server) pwGate = Promise.resolve(null).then(function (problem) {
       if (problem === OFFLINE) { pwGate = null; markServerDown('password check'); return true; }
       if (!problem) { pwGate = null; verifier(server, token).then(function (v) { store(KEY_VERIFY, v); }); return true; }
       store(KEY.token, null);
