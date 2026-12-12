@@ -56,6 +56,8 @@
              background:rgba(15,17,21,.75); border-radius:999px; padding:3px 12px; }
   #mapName { position:fixed; top:14px; left:14px; z-index:4; color:#fff; font-weight:700; font-size:14px; background:rgba(15,17,21,.6); padding:4px 12px; border-radius:999px; }
   .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  textarea { font:inherit; width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--text); resize:vertical; }
+  textarea:focus, input:focus { outline:2px solid var(--accent); outline-offset:-1px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -69,6 +71,20 @@
     <div class="choice"><div class="lvl" id="lvl"><span>2D vs bot</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button><button data-lv="4">4</button><button data-lv="5">5</button></div><small>Pick a level: 1 is easy, 5 is hard · move with W A S D or arrows</small></div>
     <div class="choice"><button id="b3d">3D · online, two computers</button><small>Each player opens this page on their own computer</small></div>
     <div class="choice"><button class="ghost" id="bSet">Settings: map, boosters &amp; mods</button><div id="setSummary"></div></div>
+    <div class="choice"><button class="ghost" id="bSug">💡 Suggest a map or feature</button></div>
+  </div>
+</div>
+
+<div class="panel" id="suggest" hidden>
+  <div class="box" style="text-align:left">
+    <h2>Suggestions</h2>
+    <p style="margin-bottom:12px">Got an idea? Suggest <b>new maps</b> (a beach, a castle, a city…), <b>new boosters or mods</b>, or anything else you'd like in the game. Found something broken? Tell us that too. Every suggestion is read.</p>
+    <form id="sugForm">
+      <textarea id="sugText" maxlength="2000" rows="6" placeholder="Example: a pirate ship map with a plank you can slide down"></textarea>
+      <input id="sugName" maxlength="40" placeholder="Your name (optional)" autocomplete="off" style="margin-top:8px;text-transform:none;letter-spacing:0;text-align:left">
+      <div class="row" style="margin-top:12px"><button type="button" class="ghost back">Back</button><button type="submit" id="sugSend">Send</button></div>
+    </form>
+    <p id="sugMsg" style="min-height:24px;margin:12px 0 0"></p>
   </div>
 </div>
 
@@ -726,7 +742,7 @@ const dirArrows = () => [(keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft
 /* ---------------- screens ---------------- */
 let mode = null, game = null, loop = 0, net = null, three = null;
 window.__tag = { get game() { return game; } };
-function show(id) { ['menu', 'settings', 'online', 'over'].forEach((x) => { $(x).hidden = x !== id; }); }
+function show(id) { ['menu', 'settings', 'suggest', 'online', 'over'].forEach((x) => { $(x).hidden = x !== id; }); }
 function hud(on) { $('hud').hidden = !on; $('hudKeys').hidden = !on; $('mapName').hidden = !on; }
 function toMenu() {
   cancelAnimationFrame(loop); mode = null; game = null;
@@ -1132,6 +1148,38 @@ async function start3d(given) {
   };
   loop = requestAnimationFrame(tick);
 }
+
+/* ---------------- suggestions ---------------- */
+// They go to the owner's Simple Proxy server (read on its admin page). Tries each server in turn,
+// and a websocket if ordinary requests are blocked on this network.
+const SUGGEST_SERVERS = ['https://simple-proxy-production-d7b6cc76.up.railway.app', 'https://simple-proxy-1e6mua.fly.dev', 'https://simple-proxy-xsjo.onrender.com'];
+function sendOne(url, body) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+  return fetch(url + '/__proxy/suggest', { method: 'POST', headers: { 'content-type': 'text/plain' }, body, signal: ctl.signal })
+    .then((r) => r.text().then((t) => ({ status: r.status, text: t })), () => ({ status: 0 }))
+    .finally(() => clearTimeout(timer))
+    .then((r) => r.status ? r : new Promise((done) => {
+      let ws; const end = (v) => { clearTimeout(t2); try { ws.close(); } catch (e) {} done(v); };
+      const t2 = setTimeout(() => end({ status: 0 }), 9000);
+      try { ws = new WebSocket(url.replace(/^http/, 'ws') + '/wisp/suggest/'); } catch (e) { return end({ status: 0 }); }
+      ws.onopen = () => ws.send(body);
+      ws.onmessage = (e) => { try { end(JSON.parse(e.data)); } catch (x) { end({ status: 0 }); } };
+      ws.onerror = () => end({ status: 0 });
+    }));
+}
+$('bSug').addEventListener('click', () => { show('suggest'); $('sugMsg').textContent = ''; setTimeout(() => $('sugText').focus(), 50); });
+$('sugForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = $('sugText').value.trim(), name = $('sugName').value.trim();
+  if (!text) { $('sugMsg').textContent = 'Write your idea first.'; return; }
+  $('sugSend').disabled = true; $('sugMsg').textContent = 'Sending…';
+  const body = JSON.stringify({ text: 'Tag game: ' + text, from: name || 'Tag game', page: location.href.split('?')[0] });
+  let r = { status: 0 };
+  for (const url of SUGGEST_SERVERS) { r = await sendOne(url, body); if (r.status) break; }
+  $('sugSend').disabled = false;
+  if (r.status === 200) { $('sugText').value = ''; $('sugMsg').textContent = 'Thanks! Your suggestion was sent.'; }
+  else $('sugMsg').textContent = r.status ? r.text : "Couldn't send it right now. Try again in a little while.";
+});
 
 $('b2d').addEventListener('click', () => start2d(0));
 document.querySelectorAll('#lvl button').forEach((b) => b.addEventListener('click', () => start2d(+b.dataset.lv)));
