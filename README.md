@@ -12,13 +12,14 @@ An unofficial launcher that opens **Madalin Stunt Cars 2** with nothing else on 
 | **No sign-in** | No password and no account needed. Open it and play. |
 | **Fast loading** | Downloads quickly, and loads almost instantly the next time because the game is kept in your browser. |
 | **Graphics setting** | **Fast**, **Normal** or **Sharp**, at the top right when the game opens, or press **Alt+G** any time. Fast runs best on slow computers; Sharp looks best. |
+| **Settings (Alt+S)** | Graphics, full screen and sound, keyboard shortcuts (change any of them, or reset them), a hide screen (**Alt+B**), suggestions to the owner, and **Check for updates**. |
 | **No stuck keys** | If the page loses the keyboard for a moment, held keys are let go, so the car doesn't keep braking or reversing. |
 | **Works where the game is blocked** | Opens on many networks that block game sites. |
 | **Online multiplayer** | The game's **Multiplayer** works too: join a room or make your own. |
 
 ## Also here
 
-`Madalin Cars multiplayer.html` is an alternative: Madalin Cars Multiplayer, from a friend's copy of the game. It isn't part of the releases.
+`Madalin Cars multiplayer.html` is an alternative: Madalin Cars Multiplayer, from a friend's copy of the game, with the same graphics setting and Settings page. It isn't part of the releases.
 
 ## Play
 
@@ -35,3 +36,4 @@ The first load downloads the whole game, which is large, so it takes a little wh
 - If it gets stuck loading, refresh the page. A server that has been asleep can take up to a minute to wake up the first time.
 - If the game server is down, the page loads the game another way by itself. The first load is slower then (a few minutes); after that the game starts from your browser's copy.
 - **Alt+M** mutes the game.
+- **Alt+S** opens Settings. Every shortcut can be changed there.
