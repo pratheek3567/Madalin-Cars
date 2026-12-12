@@ -8,7 +8,7 @@
   :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa1b2; --it:#ffd23f; --accent:#5b8cff; }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden; }
-  .panel { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; z-index:5;
+  .panel { position:fixed; inset:0; display:flex; align-items:safe center; justify-content:center; padding:20px; z-index:5; overflow-y:auto;
            background:radial-gradient(1200px 600px at 50% 0%, #1b2233 0%, var(--bg) 70%); }
   #over { background:rgba(10,12,16,.72); }
   .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; width:min(460px,100%); text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.4); }
@@ -31,7 +31,18 @@
   .lvl button { width:42px; padding:9px 0; border-radius:9px; }
   .lvl button[data-lv="1"] { background:#3fae6a; } .lvl button[data-lv="2"] { background:#7bb83a; } .lvl button[data-lv="3"] { background:#d9a521; }
   .lvl button[data-lv="4"] { background:#e2722b; } .lvl button[data-lv="5"] { background:#d8404a; }
-  #setSummary { color:var(--muted); font-size:13px; margin-top:6px; }
+  .setSum { color:var(--muted); font-size:13px; margin-top:6px; }
+  .sect { margin-top:14px; padding-top:10px; border-top:1px solid var(--line); text-align:left; }
+  .sect h3 { margin:0; font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
+  .sect h3 b { color:var(--text); font-size:15px; margin-right:6px; letter-spacing:.4px; }
+  .sect .choice { text-align:center; }
+  .gear { display:flex; gap:8px; align-items:center; }
+  .gear button { width:auto; flex:0 0 auto; padding:9px 14px; }
+  .gear .setSum { margin:0; flex:1; text-align:left; }
+  .tabs { display:flex; gap:6px; margin:4px 0 6px; }
+  .tabs button { flex:1; background:var(--bg); border:1px solid var(--line); color:var(--muted); padding:10px; }
+  .tabs button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #setNote { color:var(--muted); font-size:13px; margin:6px 0 0; }
 
   /* settings */
   #settings .box { width:min(620px,100%); text-align:left; max-height:calc(100vh - 40px); overflow:auto; }
@@ -67,11 +78,17 @@
   <div class="box">
     <h1>Tag</h1>
     <p>Catch the other player. Tagging makes them "it". Whoever is it when time runs out loses.</p>
-    <div class="choice"><button id="b2d">2D · same computer</button><small>Player 1: W A S D · Player 2: arrow keys</small></div>
-    <div class="choice"><div class="lvl" id="lvl"><span>2D vs bot</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button><button data-lv="4">4</button><button data-lv="5">5</button></div><small>Pick a level: 1 is easy, 5 is hard · move with W A S D or arrows</small></div>
-    <div class="choice"><button id="b3d">3D · online, two computers</button><small>Each player opens this page on their own computer</small></div>
-    <div class="choice"><button class="ghost" id="bSet">Settings: map, boosters &amp; mods</button><div id="setSummary"></div></div>
-    <div class="choice"><button class="ghost" id="bSug">💡 Suggest a map or feature</button></div>
+    <div class="sect"><h3><b>2D</b> seen from above</h3>
+      <div class="choice"><button id="b2d">2 players · same computer</button><small>Player 1: W A S D · Player 2: arrow keys</small></div>
+      <div class="choice"><div class="lvl" id="lvl"><span>Vs bot</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button><button data-lv="4">4</button><button data-lv="5">5</button></div><small>Pick a level: 1 is easy, 5 is hard · move with W A S D or arrows</small></div>
+      <div class="choice gear"><button class="ghost" id="bSet2">⚙ 2D settings</button><div class="setSum" id="sum2d"></div></div>
+    </div>
+    <div class="sect"><h3><b>3D</b> seen from behind your player</h3>
+      <div class="choice"><div class="lvl" id="lvl3"><span>Vs bot</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button><button data-lv="4">4</button><button data-lv="5">5</button></div><small>Play the 3D view alone against a bot · W A S D or arrows</small></div>
+      <div class="choice"><button id="b3d">Online · two computers</button><small>Each player opens this page on their own computer</small></div>
+      <div class="choice gear"><button class="ghost" id="bSet3">⚙ 3D settings</button><div class="setSum" id="sum3d"></div></div>
+    </div>
+    <div class="choice" style="margin-top:18px"><button class="ghost" id="bSug">💡 Suggest a map or feature</button></div>
   </div>
 </div>
 
@@ -91,6 +108,8 @@
 <div class="panel" id="settings" hidden>
   <div class="box">
     <h2>Settings</h2>
+    <div class="tabs"><button type="button" data-w="2d">2D settings</button><button type="button" data-w="3d">3D settings</button></div>
+    <p id="setNote"></p>
     <div id="setBody"></div>
     <div class="row" style="margin-top:20px"><button class="ghost" id="setReset">Reset</button><button id="setDone">Done</button></div>
   </div>
@@ -101,7 +120,7 @@
     <h2>3D online</h2>
     <div id="hostBox">
       <button id="hostBtn">Create a game</button>
-      <small style="display:block;color:var(--muted);font-size:13px;margin-top:6px">Your settings (map, boosters, mods) are used for the game</small>
+      <small style="display:block;color:var(--muted);font-size:13px;margin-top:6px">Your 3D settings (map, boosters, mods) are used for the game</small>
       <div class="or">or join a friend's game</div>
       <form id="joinForm" class="row"><input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off"><button type="submit" style="flex:0 0 90px">Join</button></form>
     </div>
@@ -125,6 +144,7 @@
   </div>
 </div>
 
+<div class="panel" id="loading3d" hidden><div class="box"><h2>Loading 3D…</h2><p>Just a moment.</p></div></div>
 <canvas id="c2d" hidden></canvas>
 <div id="v3d" hidden></div>
 <div id="mapName" hidden></div>
@@ -434,9 +454,23 @@ const COLORS = ['#4f8cff', '#ff5d5d'], DARK = ['#1f4fae', '#a82a2a'], LIGHT = ['
 const $ = (id) => document.getElementById(id);
 
 /* ---------------- settings ---------------- */
-let settings = (() => { try { const s = JSON.parse(localStorage.getItem('tag.settings')); if (s) return { ...DEFAULTS, ...s, typesOn: { ...DEFAULTS.typesOn, ...(s.typesOn || {}) } }; } catch (e) {} return JSON.parse(JSON.stringify(DEFAULTS)); })();
-function saveSettings() { try { localStorage.setItem('tag.settings', JSON.stringify(settings)); } catch (e) {} drawSummary(); }
-function resolveSettings(s = settings) {
+// Two sets: one for 2D games and one for 3D games (bots and online). 3D also has a camera setting.
+let settings = null;
+const DEF = { '2d': DEFAULTS, '3d': { ...DEFAULTS, cam: 1 } };
+const SKEY = { '2d': 'tag.settings', '3d': 'tag.settings3d' };
+function loadSet(w) {
+  const d = DEF[w];
+  try {
+    // 3D starts from the old shared settings the first time.
+    const s = JSON.parse(localStorage.getItem(SKEY[w]) || (w === '3d' ? localStorage.getItem('tag.settings') : 'null'));
+    if (s) return { ...d, ...s, typesOn: { ...d.typesOn, ...(s.typesOn || {}) } };
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(d));
+}
+const sets = { '2d': loadSet('2d'), '3d': loadSet('3d') };
+let setWhich = '2d';
+function saveSettings() { try { localStorage.setItem(SKEY[setWhich], JSON.stringify(sets[setWhich])); } catch (e) {} drawSummary(); }
+function resolveSettings(s) {
   const keys = Object.keys(MAPS);
   return { ...s, mapKey: s.map === 'random' ? keys[Math.floor(Math.random() * keys.length)] : s.map, types: Object.keys(BOOSTS).filter((k) => s.typesOn[k]) };
 }
@@ -448,11 +482,17 @@ const SPEC = [
   { k: 'speed', label: 'Game speed', opts: [[0.8, 'Slow'], [1, 'Normal'], [1.3, 'Fast']] },
   { k: 'size', label: 'Player size', opts: [[0.75, 'Small'], [1, 'Normal'], [1.4, 'Big']] },
   { k: 'tagFreeze', label: 'Wait after a tag', opts: [[0.6, 'Short'], [1.2, 'Normal'], [2.2, 'Long']] },
+  { k: 'cam', label: 'Camera', only: '3d', opts: [[0.7, 'Close'], [1, 'Normal'], [1.45, 'Far']] },
   { k: 'mods', label: 'Mods', mods: [['slippery', 'Slippery floors', 'Everything is ice'], ['night', 'Night', 'You only see near the players'], ['hunter', 'Hunter', '"It" gets faster the longer it chases']] },
 ];
 function drawSettings() {
   const body = $('setBody'); body.innerHTML = '';
+  settings = sets[setWhich];
+  document.querySelectorAll('#settings .tabs button').forEach((b) => b.classList.toggle('on', b.dataset.w === setWhich));
+  $('setNote').textContent = setWhich === '2d' ? 'Used for 2D games: two players on one computer, and 2D vs bot.'
+    : 'Used for 3D games: 3D vs bot, and online games you create (the other player gets your settings).';
   for (const sp of SPEC) {
+    if (sp.only && sp.only !== setWhich) continue;
     const wrap = document.createElement('div'); wrap.className = 'set';
     wrap.innerHTML = `<label>${sp.label}</label>`;
     const seg = document.createElement('div'); seg.className = 'seg' + (sp.maps ? ' maps' : '');
@@ -476,14 +516,19 @@ function drawSettings() {
   }
 }
 function drawSummary() {
-  const s = settings, on = Object.keys(BOOSTS).filter((k) => s.typesOn[k]);
-  const mods = [s.slippery && 'slippery', s.night && 'night', s.hunter && 'hunter'].filter(Boolean);
-  $('setSummary').textContent = [s.map === 'random' ? 'Random map' : MAPS[s.map].name, s.round + ' s',
-    s.boosts && on.length ? 'boosters ' + on.map((k) => BOOSTS[k].icon).join('') : 'no boosters', mods.length ? 'mods: ' + mods.join(', ') : ''].filter(Boolean).join(' · ');
+  for (const w of ['2d', '3d']) {
+    const s = sets[w], on = Object.keys(BOOSTS).filter((k) => s.typesOn[k]);
+    const mods = [s.slippery && 'slippery', s.night && 'night', s.hunter && 'hunter'].filter(Boolean);
+    $('sum' + w).textContent = [s.map === 'random' ? 'Random map' : MAPS[s.map].name, s.round + ' s',
+      s.boosts && on.length ? 'boosters ' + on.map((k) => BOOSTS[k].icon).join('') : 'no boosters', mods.length ? 'mods: ' + mods.join(', ') : ''].filter(Boolean).join(' · ');
+  }
 }
-$('bSet').addEventListener('click', () => { drawSettings(); show('settings'); });
+function openSettings(w) { setWhich = w; drawSettings(); show('settings'); }
+$('bSet2').addEventListener('click', () => openSettings('2d'));
+$('bSet3').addEventListener('click', () => openSettings('3d'));
+document.querySelectorAll('#settings .tabs button').forEach((b) => b.addEventListener('click', () => { setWhich = b.dataset.w; drawSettings(); }));
 $('setDone').addEventListener('click', () => show('menu'));
-$('setReset').addEventListener('click', () => { settings = JSON.parse(JSON.stringify(DEFAULTS)); saveSettings(); drawSettings(); });
+$('setReset').addEventListener('click', () => { sets[setWhich] = JSON.parse(JSON.stringify(DEF[setWhich])); saveSettings(); drawSettings(); });
 drawSummary();
 
 /* ---------------- map art (drawn once per map, used by 2D, the minimap and the 3D floor) ---------------- */
@@ -892,7 +937,7 @@ let labels2d = ['', ''];
 addEventListener('resize', () => { if (mode === '2d' && game) draw2d(0, labels2d); });
 function start2d(lv) {
   botLv = lv || 0;
-  const set = resolveSettings();
+  const set = resolveSettings(sets['2d']);
   mode = '2d'; game = makeGame(set); flash = 0; cam = null; parts = []; look = [0, Math.PI]; trails = [[], []];
   const bot = botLv ? { lv: botLv, t: 0, dir: [0, 0], v: [0, 0], po: null } : null;
   show(null); cv.hidden = false; hud(true);
@@ -903,7 +948,7 @@ function start2d(lv) {
   labels2d = bot ? ['YOU', 'BOT ' + botLv] : ['P1 · WASD', 'P2 · ARROWS'];
   let last = performance.now();
   const tick = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now);
     let dirs;
     if (bot) { const a = dirWASD(), b = dirArrows(); dirs = [[a[0] + b[0], a[1] + b[1]], botDir(game, 1, bot, dt)]; }
     else dirs = [dirWASD(), dirArrows()];
@@ -1090,29 +1135,42 @@ function sync3dBoosts() {
   want.forEach((bo, i) => { const m = t.boostMeshes[i]; m.material.color.set(BOOSTS[bo.k].col); m.material.emissive.set(BOOSTS[bo.k].col); m.position.set(t.toX(bo.x), 1.3 + Math.sin(performance.now() / 300 + i) * 0.25, t.toZ(bo.y)); m.rotation.y += 0.03; });
 }
 
-async function start3d(given) {
-  const me = net.host ? 0 : 1;
+// 3D against a bot: the same game on one computer, the bot plays red.
+async function start3dBot(lv) {
+  if (net) { net.close(); net = null; }
+  botLv = lv;
+  start3d(null, lv);
+}
+async function start3d(given, lv) {
+  const solo = !!lv, host = solo || net.host, me = host ? 0 : 1;
+  if (!solo) botLv = 0;
   show(null); netMsg('Loading 3D…');
-  try { await load3d(); } catch (e) { show('online'); netMsg("Couldn't load the 3D part: " + e.message); return; }
-  const set = given ? given.set : resolveSettings();
+  if (solo) { $('loading3d').hidden = false; }
+  try { await load3d(); } catch (e) { $('loading3d').hidden = true; if (solo) { show('menu'); alert("Couldn't load the 3D part: " + e.message); } else { show('online'); netMsg("Couldn't load the 3D part: " + e.message); } return; }
+  $('loading3d').hidden = true;
+  const set = given ? given.set : resolveSettings(sets['3d']);
   mode = '3d'; game = makeGame(set); netMsg('');
   if (given) { game.it = given.it; game.left = given.left; }
-  if (net.host) net.conn.send({ t: 'start', set, it: game.it, left: game.left });
-  net.target = null; look = [0, Math.PI];
+  if (!solo && net.host) net.conn.send({ t: 'start', set, it: game.it, left: game.left });
+  if (net) net.target = null;
+  look = [0, Math.PI];
+  const bot = solo ? { lv, t: 0, dir: [0, 0], v: [0, 0], po: null } : null;
+  const camK = sets['3d'].cam || 1;
   if (three.mapKey !== set.mapKey + set.night) build3dMap(game.map, set.night);
   $('v3d').hidden = false; hud(true);
-  $('mapName').textContent = game.map.name + (net.host ? '' : " · host's settings");
-  $('hudKeys').textContent = 'You are ' + (me ? 'red' : 'blue') + ' · move with W A S D or the arrow keys · Esc: leave';
-  const names = me ? ['Them', 'You'] : ['You', 'Them'];
+  $('mapName').textContent = game.map.name + (host ? '' : " · host's settings");
+  $('hudKeys').textContent = 'You are ' + (me ? 'red' : 'blue') + ' · move with W A S D or the arrow keys · Esc: ' + (solo ? 'menu' : 'leave');
+  const names = solo ? ['You', 'Bot level ' + lv] : me ? ['Them', 'You'] : ['You', 'Them'];
   sayHere();
   let last = performance.now(), sendT = 0, kick = null;
   cancelAnimationFrame(loop);
   const tick = (now) => {
-    if (mode !== '3d' || !net) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (mode !== '3d' || (!solo && !net)) return;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now);
     const a = dirWASD(), b = dirArrows();
     step(game, me, a[0] + b[0], a[1] + b[1], dt);
-    if (net.host) {
+    if (solo) { const d = botDir(game, 1, bot, dt); step(game, 1, d[0], d[1], dt, BOTS[lv].spd); }
+    if (host) {
       const bx = game.p[1].vx, by = game.p[1].vy;
       rules(game, dt);
       if (game.events.some((e) => e.e === 'shield') && game.it === 0) kick = [game.p[1].vx - bx, game.p[1].vy - by];
@@ -1121,7 +1179,7 @@ async function start3d(given) {
       o.vx = (nx - o.x) / (dt || 1); o.vy = (ny - o.y) / (dt || 1); o.x = nx; o.y = ny;
     }
     sendT -= dt;
-    if (sendT <= 0 && net.conn && net.conn.open) {
+    if (!solo && sendT <= 0 && net.conn && net.conn.open) {
       sendT = 0.05;
       const r1 = (v) => Math.round(v * 10) / 10;
       if (net.host) { net.conn.send({ t: 'st', h: [game.p[0].x, game.p[0].y], it: game.it, left: game.left, freeze: game.freeze, over: game.over, b: game.boosts.map((q) => [Math.round(q.x), Math.round(q.y), q.k]), fx: game.p.map((p) => [r1(p.fx.speed), r1(p.fx.shield), r1(p.fx.frozen), r1(p.fx.ghost)]), kick }); kick = null; }
@@ -1139,12 +1197,12 @@ async function start3d(given) {
     });
     sync3dBoosts();
     const mp = t.players[me].g.position;
-    t.cam.position.lerp({ x: mp.x, y: 17, z: mp.z + 14 }, Math.min(1, dt * 5)); t.cam.lookAt(mp.x, 0, mp.z - 1);
+    t.cam.position.lerp({ x: mp.x, y: 17 * camK, z: mp.z + 14 * camK }, Math.min(1, dt * 5)); t.cam.lookAt(mp.x, 0, mp.z - 1);
     t.sun.position.set(mp.x + 14, 34, mp.z + 10); t.sun.target.position.set(mp.x, 0, mp.z);
     t.ren.render(t.scene, t.cam);
     drawHud(names);
     if (game.over) {
-      if (net.host && net.conn.open) net.conn.send({ t: 'st', h: [game.p[0].x, game.p[0].y], it: game.it, left: 0, freeze: 0, over: true, b: [], fx: [[0, 0, 0, 0], [0, 0, 0, 0]] });
+      if (!solo && net.host && net.conn.open) net.conn.send({ t: 'st', h: [game.p[0].x, game.p[0].y], it: game.it, left: 0, freeze: 0, over: true, b: [], fx: [[0, 0, 0, 0], [0, 0, 0, 0]] });
       finish(names, me); return;
     }
     loop = requestAnimationFrame(tick);
@@ -1192,7 +1250,7 @@ function doingNow() {
   if (!mode) return $('settings').hidden ? ($('suggest').hidden ? ($('online').hidden ? 'In the menu' : 'Setting up 3D online') : 'Writing a suggestion') : 'In settings';
   const where = game ? ' · ' + game.map.name : '';
   if (mode === '2d') return (botLv ? 'Vs bot level ' + botLv : '2D, same computer') + where;
-  return '3D online (' + (net && net.host ? 'host' : 'guest') + ')' + where;
+  return (botLv && !net ? '3D vs bot level ' + botLv : '3D online (' + (net && net.host ? 'host' : 'guest') + ')') + where;
 }
 async function sayHere() {
   const body = JSON.stringify({ app: 'tag', page: 'tag', doing: (document.hidden ? 'Background tab · ' : '') + doingNow(), first: hereFirst });
@@ -1208,7 +1266,8 @@ document.addEventListener('visibilitychange', sayHere);
 
 $('b2d').addEventListener('click', () => start2d(0));
 document.querySelectorAll('#lvl button').forEach((b) => b.addEventListener('click', () => start2d(+b.dataset.lv)));
-$('again').addEventListener('click', () => { if (mode === '2d') start2d(botLv); else if (mode === '3d' && net && net.host) start3d(); });
+document.querySelectorAll('#lvl3 button').forEach((b) => b.addEventListener('click', () => start3dBot(+b.dataset.lv)));
+$('again').addEventListener('click', () => { if (mode === '2d') start2d(botLv); else if (mode === '3d' && !net && botLv) start3dBot(botLv); else if (mode === '3d' && net && net.host) start3d(); });
 
 // An invite link (?join=CODE) goes straight to joining.
 const j = new URLSearchParams(location.search).get('join');
