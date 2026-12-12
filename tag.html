@@ -31,6 +31,11 @@
   #hudKeys { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); z-index:4; color:#c9cede; font-size:13px; white-space:nowrap;
              background:rgba(15,17,21,.75); border-radius:999px; padding:3px 12px; }
   .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .lvl { display:flex; gap:6px; align-items:center; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:6px 6px 6px 14px; }
+  .lvl span { flex:1; text-align:left; font-weight:600; }
+  .lvl button { width:42px; padding:9px 0; border-radius:9px; }
+  .lvl button[data-lv="1"] { background:#3fae6a; } .lvl button[data-lv="2"] { background:#7bb83a; } .lvl button[data-lv="3"] { background:#d9a521; }
+  .lvl button[data-lv="4"] { background:#e2722b; } .lvl button[data-lv="5"] { background:#d8404a; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -41,6 +46,7 @@
     <h1>Tag</h1>
     <p>Catch the other player. Tagging makes them "it". Whoever is it when time runs out loses.</p>
     <div class="choice"><button id="b2d">2D · same computer</button><small>Player 1: W A S D · Player 2: arrow keys</small></div>
+    <div class="choice"><div class="lvl" id="lvl"><span>2D vs bot</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button><button data-lv="4">4</button><button data-lv="5">5</button></div><small>Pick a level: 1 is easy, 5 is hard · move with W A S D or arrows</small></div>
     <div class="choice"><button id="b3d">3D · online, two computers</button><small>Each player opens this page on their own computer</small></div>
   </div>
 </div>
@@ -157,21 +163,54 @@ function finish(names, mine) {
 
 /* ---------------- 2D: same computer ---------------- */
 const cv = $('c2d'), cx = cv.getContext('2d');
-let flash = 0;
-function start2d() {
+let flash = 0, botLv = 0;
+// Bots: higher levels are faster, react sooner, make fewer random moves,
+// look at more directions, guess where you're heading, and stay out of corners.
+const BOTS = [null,
+  { spd: 0.72, think: 0.55, oops: 0.35, dirs: 8,  pred: 0,    edge: 0 },
+  { spd: 0.80, think: 0.38, oops: 0.18, dirs: 8,  pred: 0,    edge: 0.15 },
+  { spd: 0.88, think: 0.24, oops: 0.08, dirs: 16, pred: 0.15, edge: 0.35 },
+  { spd: 0.96, think: 0.12, oops: 0.03, dirs: 16, pred: 0.3,  edge: 0.65 },
+  { spd: 1.08, think: 0.08, oops: 0.03, dirs: 24, pred: 0.3,  edge: 0.65 }];
+function botDir(g, me, b, dt) {
+  const L = BOTS[b.lv], self = g.p[me], o = g.p[1 - me];
+  if (b.po && dt > 0) { b.v[0] += ((o.x - b.po[0]) / dt - b.v[0]) * 0.2; b.v[1] += ((o.y - b.po[1]) / dt - b.v[1]) * 0.2; }
+  b.po = [o.x, o.y];
+  b.t -= dt; if (b.t > 0) return b.dir;
+  b.t = L.think * (0.7 + Math.random() * 0.6);
+  if (Math.random() < L.oops) { const a = Math.random() * Math.PI * 2; return (b.dir = [Math.cos(a), Math.sin(a)]); }
+  const chasing = g.it === me, tx = o.x + b.v[0] * L.pred, ty = o.y + b.v[1] * L.pred;
+  let best = -1e9, dir = [0, 0];
+  for (let k = 0; k < L.dirs; k++) {
+    const a = k / L.dirs * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = { x: self.x, y: self.y };
+    moveP(q, c, s, 0.2, SPEED);
+    const moved = Math.hypot(q.x - self.x, q.y - self.y);
+    let sc;
+    if (chasing) sc = -Math.hypot(q.x - tx, q.y - ty);
+    else sc = Math.hypot(q.x - o.x, q.y - o.y) + L.edge * 0.7 * Math.min(140, q.x, W - q.x, q.y, H - q.y);
+    if (moved < 20) sc -= 150;
+    if (sc > best) { best = sc; dir = [c, s]; }
+  }
+  return (b.dir = dir);
+}
+function start2d(lv) {
+  botLv = lv || 0;
   mode = '2d'; game = newRound(); flash = 0;
+  const bot = botLv ? { lv: botLv, t: 0, dir: [0, 0], v: [0, 0], po: null } : null;
   show(null); cv.hidden = false; hud(true);
-  $('hudKeys').textContent = 'Blue: W A S D · Red: arrow keys · Esc: menu';
+  $('hudKeys').textContent = bot ? 'You are blue: W A S D or arrow keys · Esc: menu' : 'Blue: W A S D · Red: arrow keys · Esc: menu';
   let last = performance.now();
-  const names = ['Blue', 'Red'];
+  const names = bot ? ['You', 'Bot level ' + botLv] : ['Blue', 'Red'];
   const tick = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const dirs = [dirWASD(), dirArrows()];
-    game.p.forEach((p, i) => { if (!(game.it === i && game.freeze > 0)) moveP(p, dirs[i][0], dirs[i][1], dt, speedOf(game, i)); });
+    let dirs;
+    if (bot) { const a = dirWASD(), b = dirArrows(); dirs = [[a[0] + b[0], a[1] + b[1]], botDir(game, 1, bot, dt)]; }
+    else dirs = [dirWASD(), dirArrows()];
+    game.p.forEach((p, i) => { if (!(game.it === i && game.freeze > 0)) moveP(p, dirs[i][0], dirs[i][1], dt, speedOf(game, i) * (bot && i === 1 ? BOTS[botLv].spd : 1)); });
     if (rules(game, dt)) flash = 0.3;
     flash = Math.max(0, flash - dt);
     draw2d(); drawHud(names);
-    if (game.over) { finish(names); return; }
+    if (game.over) { finish(names, bot ? 0 : undefined); return; }
     loop = requestAnimationFrame(tick);
   };
   loop = requestAnimationFrame(tick);
@@ -194,7 +233,7 @@ function draw2d() {
     if (it) { cx.beginPath(); cx.arc(p.x, p.y, R + 7, 0, Math.PI * 2); cx.strokeStyle = 'rgba(255,210,63,' + (game.freeze > 0 ? 0.35 : 0.9) + ')'; cx.lineWidth = 4; cx.stroke(); }
     cx.beginPath(); cx.arc(p.x, p.y, R, 0, Math.PI * 2); cx.fillStyle = COLORS[i]; cx.fill();
     cx.fillStyle = '#fff'; cx.font = 'bold 13px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText(it ? 'IT' : (i ? '←→' : 'WASD'), p.x, p.y + (it ? 0 : 0));
+    cx.fillText(it ? 'IT' : botLv ? (i ? 'BOT' : 'YOU') : (i ? '←→' : 'WASD'), p.x, p.y);
   });
 }
 addEventListener('resize', () => { if (mode === '2d' && game) draw2d(); });
@@ -343,8 +382,9 @@ async function start3d(given) {
   loop = requestAnimationFrame(tick);
 }
 
-$('b2d').addEventListener('click', start2d);
-$('again').addEventListener('click', () => { if (mode === '2d') start2d(); else if (mode === '3d' && net && net.host) start3d(); });
+$('b2d').addEventListener('click', () => start2d(0));
+document.querySelectorAll('#lvl button').forEach((b) => b.addEventListener('click', () => start2d(+b.dataset.lv)));
+$('again').addEventListener('click', () => { if (mode === '2d') start2d(botLv); else if (mode === '3d' && net && net.host) start3d(); });
 
 // An invite link (?join=CODE) goes straight to joining.
 const j = new URLSearchParams(location.search).get('join');
