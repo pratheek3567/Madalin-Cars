@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa1b2; --p1:#4f8cff; --p2:#ff5d5d; --it:#ffd23f; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden; }
+  .panel { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; z-index:5; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; width:min(440px,100%); text-align:center; }
+  h1 { margin:0 0 4px; font-size:40px; letter-spacing:.5px; }
+  h2 { margin:0 0 10px; }
+  p { color:var(--muted); margin:6px 0 18px; }
+  button { font:inherit; font-weight:600; border:0; border-radius:12px; padding:13px 18px; background:#5b8cff; color:#fff; cursor:pointer; width:100%; }
+  button:hover { filter:brightness(1.1); }
+  button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+  .choice { margin-top:12px; }
+  .choice small { display:block; color:var(--muted); font-size:13px; margin-top:5px; }
+  input { font:inherit; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--text); width:100%; text-transform:uppercase; letter-spacing:3px; text-align:center; }
+  .row { display:flex; gap:8px; margin-top:10px; } .row > * { flex:1; }
+  .code { font-size:34px; font-weight:800; letter-spacing:6px; margin:6px 0; }
+  .or { color:var(--muted); font-size:13px; margin:16px 0 6px; }
+  #netMsg { min-height:24px; margin:12px 0 0; }
+  canvas#c2d { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #v3d { position:fixed; inset:0; }
+  #hud { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:4; display:flex; gap:10px; align-items:center;
+         background:rgba(15,17,21,.8); border:1px solid var(--line); border-radius:999px; padding:6px 16px; font-weight:600; white-space:nowrap; }
+  #hud .t { font-variant-numeric:tabular-nums; min-width:44px; text-align:center; }
+  #hudKeys { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); z-index:4; color:#c9cede; font-size:13px; white-space:nowrap;
+             background:rgba(15,17,21,.75); border-radius:999px; padding:3px 12px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="panel" id="menu">
+  <div class="box">
+    <h1>Tag</h1>
+    <p>Catch the other player. Tagging makes them "it". Whoever is it when time runs out loses.</p>
+    <div class="choice"><button id="b2d">2D · same computer</button><small>Player 1: W A S D · Player 2: arrow keys</small></div>
+    <div class="choice"><button id="b3d">3D · online, two computers</button><small>Each player opens this page on their own computer</small></div>
+  </div>
+</div>
+
+<div class="panel" id="online" hidden>
+  <div class="box">
+    <h2>3D online</h2>
+    <div id="hostBox">
+      <button id="hostBtn">Create a game</button>
+      <div class="or">or join a friend's game</div>
+      <form id="joinForm" class="row"><input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off"><button type="submit" style="flex:0 0 90px">Join</button></form>
+    </div>
+    <div id="waitBox" hidden>
+      <p style="margin-bottom:0">Your code</p>
+      <div class="code" id="code"></div>
+      <button id="copyBtn">Copy invite link</button>
+      <p>Send the link (or the code) to your friend. The game starts when they join.</p>
+    </div>
+    <p id="netMsg"></p>
+    <button class="ghost back" style="margin-top:6px">Back</button>
+  </div>
+</div>
+
+<div class="panel" id="over" hidden>
+  <div class="box">
+    <h2 id="overT"></h2>
+    <p id="overP"></p>
+    <button id="again">Play again</button>
+    <button class="ghost back" style="margin-top:8px">Menu</button>
+  </div>
+</div>
+
+<canvas id="c2d" hidden></canvas>
+<div id="v3d" hidden></div>
+<div id="hud" hidden><span id="hudL"></span><span class="t" id="hudT"></span><span id="hudR"></span></div>
+<div id="hudKeys" hidden></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script type="module">
+/* ---------------- shared rules (the 3D game is the same flat arena seen in 3D) ---------------- */
+const W = 900, H = 560, R = 18, SPEED = 240, ROUND = 60, FREEZE = 1.2;
+const WALLS = [[170,110,130,28],[600,110,130,28],[420,230,60,100],[170,422,130,28],[600,422,130,28],[60,245,28,70],[812,245,28,70]];
+const START = [[110, 280], [790, 280]];
+const COLORS = ['#4f8cff', '#ff5d5d'];
+const $ = (id) => document.getElementById(id);
+
+function newRound() {
+  return { p: START.map(([x, y]) => ({ x, y })), it: Math.random() < 0.5 ? 0 : 1, left: ROUND, freeze: FREEZE, over: false };
+}
+function moveP(p, dx, dy, dt, speed) {
+  const len = Math.hypot(dx, dy); if (!len) return;
+  p.x += dx / len * speed * dt; p.y += dy / len * speed * dt;
+  p.x = Math.max(R, Math.min(W - R, p.x)); p.y = Math.max(R, Math.min(H - R, p.y));
+  for (const [wx, wy, ww, wh] of WALLS) {
+    const nx = Math.max(wx, Math.min(wx + ww, p.x)), ny = Math.max(wy, Math.min(wy + wh, p.y));
+    const ex = p.x - nx, ey = p.y - ny, d = Math.hypot(ex, ey);
+    if (d < R) {
+      if (d > 0.001) { p.x = nx + ex / d * R; p.y = ny + ey / d * R; }
+      else { p.x = p.x < wx + ww / 2 ? wx - R : wx + ww + R; }
+    }
+  }
+}
+// Tag check and clock. The new "it" can't move for a moment, so the other player can run.
+function rules(g, dt) {
+  if (g.over) return null;
+  g.freeze = Math.max(0, g.freeze - dt);
+  let tagged = false;
+  if (g.freeze === 0 && Math.hypot(g.p[0].x - g.p[1].x, g.p[0].y - g.p[1].y) < R * 2) { g.it = 1 - g.it; g.freeze = FREEZE; tagged = true; }
+  g.left = Math.max(0, g.left - dt);
+  if (g.left === 0) g.over = true;
+  return tagged;
+}
+function speedOf(g, i) { return g.it === i ? SPEED * 1.06 : SPEED; }   // "it" is a little faster
+
+/* ---------------- keyboard ---------------- */
+const keys = new Set();
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (/^Arrow/.test(e.code) || e.code === 'Space') e.preventDefault();
+  keys.add(e.code);
+  if (e.code === 'Escape' && mode) toMenu();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const dirWASD = () => [(keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0), (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0)];
+const dirArrows = () => [(keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0), (keys.has('ArrowDown') ? 1 : 0) - (keys.has('ArrowUp') ? 1 : 0)];
+
+/* ---------------- screens ---------------- */
+let mode = null, game = null, loop = 0, net = null, three = null;
+function show(id) { ['menu', 'online', 'over'].forEach((x) => { $(x).hidden = x !== id; }); }
+function hud(on) { $('hud').hidden = !on; $('hudKeys').hidden = !on; }
+function toMenu() {
+  cancelAnimationFrame(loop); mode = null; game = null;
+  if (net) { net.close(); net = null; }
+  $('c2d').hidden = true; $('v3d').hidden = true; hud(false);
+  show('menu');
+}
+document.querySelectorAll('.back').forEach((b) => b.addEventListener('click', toMenu));
+function drawHud(names) {
+  const g = game;
+  $('hudL').innerHTML = `<span class="dot" style="background:${COLORS[0]}"></span>${names[0]}`;
+  $('hudR').innerHTML = `${names[1]}<span class="dot" style="background:${COLORS[1]};margin:0 0 0 5px"></span>`;
+  $('hudT').textContent = Math.ceil(g.left) + 's';
+  $('hudL').style.color = g.it === 0 ? 'var(--it)' : ''; $('hudR').style.color = g.it === 1 ? 'var(--it)' : '';
+}
+function finish(names, mine) {
+  const loser = game.it, winner = 1 - loser;
+  $('overT').textContent = mine === undefined ? names[winner] + ' wins!' : mine === winner ? 'You win!' : 'You lose!';
+  $('overP').textContent = names[loser] + ' was it when time ran out.';
+  $('again').disabled = mode === '3d' && net && !net.host;
+  $('again').textContent = $('again').disabled ? 'Waiting for the host to play again…' : 'Play again';
+  show('over');
+}
+
+/* ---------------- 2D: same computer ---------------- */
+const cv = $('c2d'), cx = cv.getContext('2d');
+let flash = 0;
+function start2d() {
+  mode = '2d'; game = newRound(); flash = 0;
+  show(null); cv.hidden = false; hud(true);
+  $('hudKeys').textContent = 'Blue: W A S D · Red: arrow keys · Esc: menu';
+  let last = performance.now();
+  const names = ['Blue', 'Red'];
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dirs = [dirWASD(), dirArrows()];
+    game.p.forEach((p, i) => { if (!(game.it === i && game.freeze > 0)) moveP(p, dirs[i][0], dirs[i][1], dt, speedOf(game, i)); });
+    if (rules(game, dt)) flash = 0.3;
+    flash = Math.max(0, flash - dt);
+    draw2d(); drawHud(names);
+    if (game.over) { finish(names); return; }
+    loop = requestAnimationFrame(tick);
+  };
+  loop = requestAnimationFrame(tick);
+}
+function draw2d() {
+  const dpr = devicePixelRatio || 1, cw = innerWidth, ch = innerHeight;
+  if (cv.width !== cw * dpr || cv.height !== ch * dpr) { cv.width = cw * dpr; cv.height = ch * dpr; }
+  const s = Math.min((cw - 30) / W, (ch - 110) / H), ox = (cw - W * s) / 2, oy = (ch - H * s) / 2 + 10;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.fillStyle = '#0f1115'; cx.fillRect(0, 0, cw, ch);
+  cx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+  cx.fillStyle = flash > 0 ? '#2a2410' : '#151922'; cx.fillRect(0, 0, W, H);
+  cx.strokeStyle = '#1d2230'; cx.lineWidth = 1;
+  for (let x = 40; x < W; x += 40) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
+  for (let y = 40; y < H; y += 40) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+  cx.strokeStyle = '#3a4256'; cx.lineWidth = 4; cx.strokeRect(0, 0, W, H);
+  cx.fillStyle = '#2f3646'; WALLS.forEach(([x, y, w, h]) => { cx.beginPath(); cx.roundRect(x, y, w, h, 6); cx.fill(); });
+  game.p.forEach((p, i) => {
+    const it = game.it === i;
+    if (it) { cx.beginPath(); cx.arc(p.x, p.y, R + 7, 0, Math.PI * 2); cx.strokeStyle = 'rgba(255,210,63,' + (game.freeze > 0 ? 0.35 : 0.9) + ')'; cx.lineWidth = 4; cx.stroke(); }
+    cx.beginPath(); cx.arc(p.x, p.y, R, 0, Math.PI * 2); cx.fillStyle = COLORS[i]; cx.fill();
+    cx.fillStyle = '#fff'; cx.font = 'bold 13px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(it ? 'IT' : (i ? '←→' : 'WASD'), p.x, p.y + (it ? 0 : 0));
+  });
+}
+addEventListener('resize', () => { if (mode === '2d' && game) draw2d(); });
+
+/* ---------------- 3D: online, one player per computer ---------------- */
+// The host runs the rules; each computer moves its own player and they swap positions
+// about 20 times a second, straight between the two browsers (WebRTC through PeerJS).
+const PREFIX = 'sp-tag-game-';
+function makeCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function netMsg(t) { $('netMsg').textContent = t; }
+function openOnline() { show('online'); $('hostBox').hidden = false; $('waitBox').hidden = true; netMsg(''); }
+async function peerReady() {
+  for (let i = 0; i < 50 && !window.Peer; i++) await new Promise((r) => setTimeout(r, 100));
+  if (!window.Peer) throw new Error("Couldn't load the online part. Check the internet connection.");
+}
+function hostGame() {
+  netMsg('Setting up…');
+  peerReady().then(() => {
+    const code = makeCode(), peer = new Peer(PREFIX + code);
+    net = { host: true, peer, conn: null, close() { try { peer.destroy(); } catch (e) {} } };
+    peer.on('open', () => {
+      netMsg(''); $('hostBox').hidden = true; $('waitBox').hidden = false; $('code').textContent = code;
+      $('copyBtn').onclick = () => {
+        const link = location.origin + location.pathname + '?join=' + code;
+        navigator.clipboard.writeText(link).then(() => netMsg('Link copied: ' + link), () => netMsg(link));
+      };
+    });
+    peer.on('connection', (c) => {
+      if (net.conn) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 500); }); return; }
+      net.conn = c;
+      c.on('open', () => start3d());
+      wire(c);
+    });
+    peer.on('error', (e) => netMsg(e.type === 'unavailable-id' ? 'That code is taken. Try again.' : "Couldn't go online: " + (e.message || e.type)));
+  }, (e) => netMsg(e.message));
+}
+function joinGame(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (code.length !== 5) { netMsg('Enter the 5-letter code.'); return; }
+  show('online'); netMsg('Joining ' + code + '…');
+  peerReady().then(() => {
+    const peer = new Peer();
+    net = { host: false, peer, conn: null, close() { try { peer.destroy(); } catch (e) {} } };
+    peer.on('open', () => {
+      const c = peer.connect(PREFIX + code, { serialization: 'json' });
+      net.conn = c; wire(c);
+      c.on('open', () => netMsg('Connected. Starting…'));
+    });
+    peer.on('error', (e) => netMsg(e.type === 'peer-unavailable' ? 'No game with code ' + code + '. Check the code, and that your friend is still on the waiting screen.' : "Couldn't connect: " + (e.message || e.type)));
+  }, (e) => netMsg(e.message));
+}
+function wire(c) {
+  c.on('data', (d) => {
+    if (!d || !net) return;
+    if (d.t === 'full') { netMsg('That game already has two players.'); return; }
+    if (net.host) { if (d.t === 'pos' && game) { game.p[1].x = d.x; game.p[1].y = d.y; } return; }
+    if (d.t === 'start') { start3d(d.g); return; }
+    if (d.t === 'st' && game) {
+      game.it = d.it; game.left = d.left; game.freeze = d.freeze;
+      net.target = d.h;
+      if (d.over && !game.over) { game.over = true; }
+    }
+  });
+  c.on('close', () => { if (net && mode === '3d') { const was = mode; toMenu(); if (was) { show('online'); netMsg('The other player left.'); } } });
+}
+$('b3d').addEventListener('click', openOnline);
+$('hostBtn').addEventListener('click', hostGame);
+$('joinForm').addEventListener('submit', (e) => { e.preventDefault(); joinGame($('joinCode').value); });
+
+async function load3d() {
+  if (three) return three;
+  const T = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  const ren = new T.WebGLRenderer({ antialias: true });
+  ren.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  ren.shadowMap.enabled = true;
+  $('v3d').appendChild(ren.domElement);
+  const scene = new T.Scene(); scene.background = new T.Color('#9fc7ff'); scene.fog = new T.Fog('#9fc7ff', 40, 90);
+  const cam = new T.PerspectiveCamera(55, 1, 0.1, 200);
+  scene.add(new T.HemisphereLight('#ffffff', '#4a5a40', 1.1));
+  const sun = new T.DirectionalLight('#ffffff', 1.4); sun.position.set(10, 30, 12); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); sun.shadow.mapSize.set(2048, 2048);
+  scene.add(sun);
+  const S = 1 / 20, toX = (x) => (x - W / 2) * S, toZ = (y) => (y - H / 2) * S;
+  const floor = new T.Mesh(new T.PlaneGeometry(W * S, H * S), new T.MeshStandardMaterial({ color: '#6bbf59' }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const grid = new T.GridHelper(W * S, 22, '#5aa84a', '#5aa84a'); grid.position.y = 0.01; grid.scale.z = H / W; scene.add(grid);
+  const wallMat = new T.MeshStandardMaterial({ color: '#e8e2d4' });
+  const box = (x, y, w, h, ht) => { const m = new T.Mesh(new T.BoxGeometry(w * S, ht, h * S), wallMat); m.position.set(toX(x + w / 2), ht / 2, toZ(y + h / 2)); m.castShadow = m.receiveShadow = true; scene.add(m); };
+  WALLS.forEach(([x, y, w, h]) => box(x, y, w, h, 1.6));
+  box(-10, -10, W + 20, 10, 0.8); box(-10, H, W + 20, 10, 0.8); box(-10, 0, 10, H, 0.8); box(W, 0, 10, H, 0.8);
+  const players = COLORS.map((c) => {
+    const g = new T.Group();
+    const body = new T.Mesh(new T.CapsuleGeometry(R * S, 0.9, 6, 14), new T.MeshStandardMaterial({ color: c }));
+    body.position.y = R * S + 0.45; body.castShadow = true; g.add(body);
+    const hat = new T.Mesh(new T.ConeGeometry(0.55, 0.9, 16), new T.MeshStandardMaterial({ color: '#ffd23f', emissive: '#7a5a00' }));
+    hat.position.y = 3.15; hat.castShadow = true; g.add(hat);
+    scene.add(g); return { g, hat };
+  });
+  const fit = () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
+  addEventListener('resize', fit); fit();
+  three = { ren, scene, cam, players, toX, toZ };
+  return three;
+}
+
+async function start3d(given) {
+  const me = net.host ? 0 : 1;
+  show(null); netMsg('Loading 3D…');
+  try { await load3d(); } catch (e) { show('online'); netMsg("Couldn't load the 3D part: " + e.message); return; }
+  mode = '3d'; game = given || newRound(); netMsg('');
+  if (net.host) net.conn.send({ t: 'start', g: game });
+  net.target = null;
+  $('v3d').hidden = false; hud(true);
+  $('hudKeys').textContent = 'You are ' + (me ? 'red' : 'blue') + ' · move with W A S D or the arrow keys · Esc: leave';
+  const names = me ? ['Them', 'You'] : ['You', 'Them'];
+  let last = performance.now(), sendT = 0;
+  cancelAnimationFrame(loop);
+  const tick = (now) => {
+    if (mode !== '3d' || !net) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const a = dirWASD(), b = dirArrows(), dx = a[0] + b[0], dy = a[1] + b[1];
+    if (!game.over && !(game.it === me && game.freeze > 0)) moveP(game.p[me], dx, dy, dt, speedOf(game, me));
+    if (net.host) rules(game, dt);
+    else if (net.target) { const o = game.p[0]; o.x += (net.target[0] - o.x) * Math.min(1, dt * 15); o.y += (net.target[1] - o.y) * Math.min(1, dt * 15); }
+    sendT -= dt;
+    if (sendT <= 0 && net.conn && net.conn.open) {
+      sendT = 0.05;
+      if (net.host) net.conn.send({ t: 'st', h: [game.p[0].x, game.p[0].y], it: game.it, left: game.left, freeze: game.freeze, over: game.over });
+      else net.conn.send({ t: 'pos', x: game.p[1].x, y: game.p[1].y });
+    }
+    const t = three;
+    game.p.forEach((p, i) => {
+      const pl = t.players[i]; pl.g.position.set(t.toX(p.x), 0, t.toZ(p.y));
+      pl.hat.visible = game.it === i; pl.hat.rotation.y += dt * 3;
+      pl.hat.material.opacity = 1;
+    });
+    const mp = t.players[me].g.position;
+    t.cam.position.lerp({ x: mp.x * 0.35, y: 29, z: mp.z * 0.35 + 20 }, Math.min(1, dt * 5)); t.cam.lookAt(mp.x * 0.35, 0, mp.z * 0.35 + 1.5);
+    t.ren.render(t.scene, t.cam);
+    drawHud(names);
+    if (game.over) {
+      if (net.host && net.conn.open) net.conn.send({ t: 'st', h: [game.p[0].x, game.p[0].y], it: game.it, left: 0, freeze: 0, over: true });
+      finish(names, me); return;
+    }
+    loop = requestAnimationFrame(tick);
+  };
+  loop = requestAnimationFrame(tick);
+}
+
+$('b2d').addEventListener('click', start2d);
+$('again').addEventListener('click', () => { if (mode === '2d') start2d(); else if (mode === '3d' && net && net.host) start3d(); });
+
+// An invite link (?join=CODE) goes straight to joining.
+const j = new URLSearchParams(location.search).get('join');
+if (j) joinGame(j);
+</script>
+</body>
+</html>
