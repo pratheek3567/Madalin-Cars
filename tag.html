@@ -135,6 +135,14 @@
   </div>
 </div>
 
+<div class="panel" id="blocked" hidden style="z-index:20">
+  <div class="box">
+    <div style="font-size:44px">⛔</div>
+    <h2>Blocked</h2>
+    <p id="blockedP"></p>
+  </div>
+</div>
+
 <div class="panel" id="over" hidden>
   <div class="box">
     <h2 id="overT"></h2>
@@ -786,7 +794,7 @@ const dirArrows = () => [(keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft
 
 /* ---------------- screens ---------------- */
 let mode = null, game = null, loop = 0, net = null, three = null;
-window.__tag = { get game() { return game; } };
+window.__tag = { get game() { return game; }, get zoom() { return zoom3d.k; } };
 function show(id) { ['menu', 'settings', 'suggest', 'online', 'over'].forEach((x) => { $(x).hidden = x !== id; }); }
 function hud(on) { $('hud').hidden = !on; $('hudKeys').hidden = !on; $('mapName').hidden = !on; }
 function toMenu() {
@@ -936,6 +944,7 @@ function draw2d(dt, labels) {
 let labels2d = ['', ''];
 addEventListener('resize', () => { if (mode === '2d' && game) draw2d(0, labels2d); });
 function start2d(lv) {
+  if (!$('blocked').hidden) return;
   botLv = lv || 0;
   const set = resolveSettings(sets['2d']);
   mode = '2d'; game = makeGame(set); flash = 0; cam = null; parts = []; look = [0, Math.PI]; trails = [[], []];
@@ -1136,12 +1145,24 @@ function sync3dBoosts() {
 }
 
 // 3D against a bot: the same game on one computer, the bot plays red.
+// Scrolling (mouse wheel, two fingers on a touchpad, or a touchpad pinch) moves the 3D camera
+// closer or farther, between about half and double the normal distance.
+const ZOOM_MIN = 0.55, ZOOM_MAX = 1.9;
+let zoom3d = { base: null, k: 1 };
+addEventListener('wheel', (e) => {
+  if (mode !== '3d') return;
+  e.preventDefault();               // no page scroll, and a pinch doesn't zoom the whole page
+  let d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  if (e.ctrlKey) d *= 6;            // a pinch sends small steps
+  zoom3d.k = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom3d.k * Math.exp(Math.max(-120, Math.min(120, d)) * 0.0016)));
+}, { passive: false });
 async function start3dBot(lv) {
   if (net) { net.close(); net = null; }
   botLv = lv;
   start3d(null, lv);
 }
 async function start3d(given, lv) {
+  if (!$('blocked').hidden) return;
   const solo = !!lv, host = solo || net.host, me = host ? 0 : 1;
   if (!solo) botLv = 0;
   show(null); netMsg('Loading 3D…');
@@ -1155,11 +1176,12 @@ async function start3d(given, lv) {
   if (net) net.target = null;
   look = [0, Math.PI];
   const bot = solo ? { lv, t: 0, dir: [0, 0], v: [0, 0], po: null } : null;
-  const camK = sets['3d'].cam || 1;
+  // The camera distance starts from the 3D setting; the mouse wheel or touchpad changes it.
+  if (zoom3d.base !== (sets['3d'].cam || 1)) zoom3d = { base: sets['3d'].cam || 1, k: sets['3d'].cam || 1 };
   if (three.mapKey !== set.mapKey + set.night) build3dMap(game.map, set.night);
   $('v3d').hidden = false; hud(true);
   $('mapName').textContent = game.map.name + (host ? '' : " · host's settings");
-  $('hudKeys').textContent = 'You are ' + (me ? 'red' : 'blue') + ' · move with W A S D or the arrow keys · Esc: ' + (solo ? 'menu' : 'leave');
+  $('hudKeys').textContent = 'You are ' + (me ? 'red' : 'blue') + ' · move with W A S D or the arrow keys · scroll to zoom · Esc: ' + (solo ? 'menu' : 'leave');
   const names = solo ? ['You', 'Bot level ' + lv] : me ? ['Them', 'You'] : ['You', 'Them'];
   sayHere();
   let last = performance.now(), sendT = 0, kick = null;
@@ -1197,6 +1219,7 @@ async function start3d(given, lv) {
     });
     sync3dBoosts();
     const mp = t.players[me].g.position;
+    const camK = zoom3d.k;
     t.cam.position.lerp({ x: mp.x, y: 17 * camK, z: mp.z + 14 * camK }, Math.min(1, dt * 5)); t.cam.lookAt(mp.x, 0, mp.z - 1);
     t.sun.position.set(mp.x + 14, 34, mp.z + 10); t.sun.target.position.set(mp.x, 0, mp.z);
     t.ren.render(t.scene, t.cam);
@@ -1256,7 +1279,11 @@ async function sayHere() {
   const body = JSON.stringify({ app: 'tag', page: 'tag', doing: (document.hidden ? 'Background tab · ' : '') + doingNow(), first: hereFirst });
   for (let n = 0; n < SUGGEST_SERVERS.length; n++) {
     const url = SUGGEST_SERVERS[(hereServer + n) % SUGGEST_SERVERS.length];
-    const ok = await fetch(url + '/__proxy/here', { method: 'POST', headers: { 'content-type': 'text/plain' }, body, cache: 'no-store' }).then((r) => r.ok, () => false);
+    const r = await fetch(url + '/__proxy/here', { method: 'POST', headers: { 'content-type': 'text/plain' }, body, cache: 'no-store' }).catch(() => null);
+    // The owner blocked this address from their Admin View.
+    if (r && r.status === 403) { const why = await r.text().catch(() => ''); if (mode) toMenu(); $('blockedP').textContent = why || 'The owner has blocked this computer from playing Tag.'; $('blocked').hidden = false; return; }
+    const ok = !!(r && r.ok);
+    if (ok && !$('blocked').hidden) { $('blocked').hidden = true; show('menu'); }   // unblocked again
     if (ok) { hereServer = (hereServer + n) % SUGGEST_SERVERS.length; hereFirst = false; return; }
   }
 }
