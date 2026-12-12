@@ -361,8 +361,8 @@ body.only #settingsPage { z-index:50 }
 <div id="blackout" tabindex="-1" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <noscript><div style="font:16px/1.5 system-ui,sans-serif;color:#fff;background:#111;padding:24px;position:fixed;inset:0;z-index:99"><p><b>Madalin Cars Multiplayer can't start here: JavaScript is off for this file.</b></p><p>On a Chromebook, a file opened from the Files app's preview never runs JavaScript. Open the file in Chrome instead: right-click it in Files, then <b>Open with</b> → <b>Chrome</b>.</p></div></noscript>
-<div id="gq" class="fade" title="How sharp the game looks. Sharper is slower.">Graphics<button type="button" data-q="fast">Fast</button><button type="button" data-q="normal">Normal</button><button type="button" data-q="sharp">Sharp</button><small><span class="kname" data-act="graphics">Alt+G</span> · <span class="kname" data-act="settings">Alt+S</span> settings</small></div>
-<div id="credit">Unofficial launcher. Madalin Cars Multiplayer is from a friend, based on Madalin Games. <a href="https://www.madalingames.com/" target="_blank" rel="noopener">madalingames.com</a></div>
+<div id="gq" class="fade" title="How sharp the game looks. Sharper is slower.">Graphics<button type="button" data-q="fast">Fast</button><button type="button" data-q="normal">Normal</button><button type="button" data-q="sharp">Sharp</button><button type="button" id="gqSug" title="Suggest new features or maps">💡 Suggest</button><small><span class="kname" data-act="graphics">Alt+G</span> · <span class="kname" data-act="settings">Alt+S</span> settings</small></div>
+<div id="credit">Unofficial launcher. Madalin Cars Multiplayer is from a friend, based on Madalin Games. <a href="https://www.madalingames.com/" target="_blank" rel="noopener">madalingames.com</a> · Got an idea? <a href="#" id="credSug">Suggest a new feature or map</a></div>
 <div id="tabMenu" role="menu" hidden></div>
 <div id="fullBlocked" role="alert" hidden><div class="grow"><b>Full mode is blocked on this computer.</b><br>"This page has been blocked by Chrome" means a setting or extension on this computer (usually from a school or work) stops your server's pages from opening inside this file. Your server is fine, and this page can't change that setting. Private mode loads pages a different way and usually still works.</div>
   <button type="button" id="fullBlockedGo">Open in Private mode</button><button type="button" class="ghost" id="fullBlockedX" aria-label="Close">&#215;</button></div>
@@ -535,9 +535,9 @@ body.only #settingsPage { z-index:50 }
         </section>
 
         <section class="spane" data-pane="suggest" hidden>
-          <h3>Suggestions</h3><p class="note">Ideas, problems, a site that doesn't work: write it here and it goes straight to the owner.</p>
+          <h3>Suggestions</h3><p class="note">Ideas for <b>new features</b>, <b>new maps or cars</b>, or a problem you found: write it here and it goes straight to the owner. Every suggestion is read.</p>
           <div class="scard">
-            <textarea class="sugg" id="suggText" maxlength="2000" placeholder="Your suggestion or the problem you found. For a site that doesn't work, put its address."></textarea>
+            <textarea class="sugg" id="suggText" maxlength="2000" placeholder="Example: a map with a giant loop, or a button to restart the race"></textarea>
             <div class="srow" style="margin-top:10px">
               <div class="what"><span id="suggNote">Don't put passwords or personal details in it. Up to 2,000 characters.</span></div>
               <button type="button" id="suggSend">Send to the owner</button></div>
@@ -2162,7 +2162,7 @@ return api;
   // Relays you can pick by hand (Settings → Technical, or when logging in).
   var PICK_RELAYS = ['wss://wisp.freewisp.org/', 'wss://anura.pro/'];
   // This version (tools/build.js fills it in). Newer ones come from your servers.
-  var BUILD = {"id":"26b02869482c","date":"2026-12-12","time":"2026-12-12T04:12Z"};
+  var BUILD = {"id":"503bcfe56488","date":"2026-12-12","time":"2026-12-12T05:44Z"};
   var UPDATE_AUTO = false;   // look for a newer version once a day
   var UPDATE_FROM = "https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Cars%20multiplayer.html";     // a copy made for one game: the address of its newest file
   // Only used by the unbuilt source file; the built index.html has libcurl.js inside it.
@@ -8068,6 +8068,9 @@ return api;
     setQuality(q);
     gameKeyboard();
   });
+  function openSuggest(e) { if (e) e.preventDefault(); openSettings('suggest'); setTimeout(function () { var t = $('suggText'); if (t) t.focus(); }, 50); }
+  $('gqSug').addEventListener('click', openSuggest);
+  $('credSug').addEventListener('click', openSuggest);
   $('setQuality').addEventListener('click', function (e) { var q = e.target && e.target.dataset && e.target.dataset.q; if (q) setQuality(q); });
   $('setFull').addEventListener('click', function () { closeSettings(); toggleFull(); });
   $('setMute').addEventListener('click', function () { var t = active(); setMuted(t, !(t || {}).muted); this.textContent = (t || {}).muted ? 'Unmute' : 'Mute'; });
@@ -8665,6 +8668,24 @@ return api;
       else note.textContent = busy && busy.text ? busy.text : "Couldn't send it: the server isn't answering. Try again in a minute.";
     });
   });
+
+  // A copy made for one of the owner's game pages says it's open every 20 seconds (and whether
+  // it's in front), so the owner's Admin View can show who's playing right now.
+  var HERE_APP = 'msc';
+  function sayHere(first) {
+    var base = (server || (typeof SERVERS !== 'undefined' && SERVERS[0]) || '').replace(/\/+$/, '');
+    if (!HERE_APP || !base) return;
+    var body = JSON.stringify({ app: HERE_APP, page: SUGGEST_FROM, doing: document.hidden ? 'In a background tab' : 'Playing', first: !!first });
+    fetch(base + '/__proxy/here', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: body, cache: 'no-store', credentials: 'omit' })
+      .catch(function () {
+        try { var ws = new WebSocket(base.replace(/^http/, 'ws') + '/wisp/here/'); ws.onopen = function () { ws.send(body); setTimeout(function () { ws.close(); }, 2000); }; ws.onerror = function () {}; } catch (e) {}
+      });
+  }
+  if (HERE_APP) {
+    setTimeout(function () { sayHere(true); }, 3000);
+    setInterval(sayHere, 20000);
+    document.addEventListener('visibilitychange', function () { sayHere(); });
+  }
 
   var gamesOpen = false;
   function openGames() {

@@ -749,6 +749,7 @@ function toMenu() {
   if (net) { net.close(); net = null; }
   $('c2d').hidden = true; $('v3d').hidden = true; hud(false);
   show('menu');
+  if (typeof sayHere === 'function') sayHere();
 }
 document.querySelectorAll('.back').forEach((b) => b.addEventListener('click', toMenu));
 function fxChips(p) { return Object.keys(BOOSTS).filter((k) => (k === 'freeze' ? p.fx.frozen : p.fx[k]) > 0).map((k) => `<span class="fx">${BOOSTS[k].icon}</span>`).join(''); }
@@ -898,6 +899,7 @@ function start2d(lv) {
   $('mapName').textContent = game.map.name;
   $('hudKeys').textContent = bot ? 'You are blue: W A S D or arrow keys · Esc: menu' : 'Blue: W A S D · Red: arrow keys · Esc: menu';
   const names = bot ? ['You', 'Bot level ' + botLv] : ['Blue', 'Red'];
+  sayHere();
   labels2d = bot ? ['YOU', 'BOT ' + botLv] : ['P1 · WASD', 'P2 · ARROWS'];
   let last = performance.now();
   const tick = (now) => {
@@ -1102,6 +1104,7 @@ async function start3d(given) {
   $('mapName').textContent = game.map.name + (net.host ? '' : " · host's settings");
   $('hudKeys').textContent = 'You are ' + (me ? 'red' : 'blue') + ' · move with W A S D or the arrow keys · Esc: leave';
   const names = me ? ['Them', 'You'] : ['You', 'Them'];
+  sayHere();
   let last = performance.now(), sendT = 0, kick = null;
   cancelAnimationFrame(loop);
   const tick = (now) => {
@@ -1173,13 +1176,35 @@ $('sugForm').addEventListener('submit', async (e) => {
   const text = $('sugText').value.trim(), name = $('sugName').value.trim();
   if (!text) { $('sugMsg').textContent = 'Write your idea first.'; return; }
   $('sugSend').disabled = true; $('sugMsg').textContent = 'Sending…';
-  const body = JSON.stringify({ text: 'Tag game: ' + text, from: name || 'Tag game', page: location.href.split('?')[0] });
+  const body = JSON.stringify({ text, app: 'tag', from: 'tag', name, page: location.href.split('?')[0] });
   let r = { status: 0 };
   for (const url of SUGGEST_SERVERS) { r = await sendOne(url, body); if (r.status) break; }
   $('sugSend').disabled = false;
   if (r.status === 200) { $('sugText').value = ''; $('sugMsg').textContent = 'Thanks! Your suggestion was sent.'; }
   else $('sugMsg').textContent = r.status ? r.text : "Couldn't send it right now. Try again in a little while.";
 });
+
+/* ---------------- "I'm here" for the owner's Admin View ---------------- */
+// Every 20 seconds, and whenever the player starts or leaves a game, the page tells the owner's
+// server what it's doing (nothing personal: the mode and the map).
+let hereServer = 0, hereFirst = true;
+function doingNow() {
+  if (!mode) return $('settings').hidden ? ($('suggest').hidden ? ($('online').hidden ? 'In the menu' : 'Setting up 3D online') : 'Writing a suggestion') : 'In settings';
+  const where = game ? ' · ' + game.map.name : '';
+  if (mode === '2d') return (botLv ? 'Vs bot level ' + botLv : '2D, same computer') + where;
+  return '3D online (' + (net && net.host ? 'host' : 'guest') + ')' + where;
+}
+async function sayHere() {
+  const body = JSON.stringify({ app: 'tag', page: 'tag', doing: (document.hidden ? 'Background tab · ' : '') + doingNow(), first: hereFirst });
+  for (let n = 0; n < SUGGEST_SERVERS.length; n++) {
+    const url = SUGGEST_SERVERS[(hereServer + n) % SUGGEST_SERVERS.length];
+    const ok = await fetch(url + '/__proxy/here', { method: 'POST', headers: { 'content-type': 'text/plain' }, body, cache: 'no-store' }).then((r) => r.ok, () => false);
+    if (ok) { hereServer = (hereServer + n) % SUGGEST_SERVERS.length; hereFirst = false; return; }
+  }
+}
+setTimeout(sayHere, 1500);
+setInterval(sayHere, 20000);
+document.addEventListener('visibilitychange', sayHere);
 
 $('b2d').addEventListener('click', () => start2d(0));
 document.querySelectorAll('#lvl button').forEach((b) => b.addEventListener('click', () => start2d(+b.dataset.lv)));
