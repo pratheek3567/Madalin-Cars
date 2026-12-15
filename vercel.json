@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/Madalin%20Stunt%20Cars%20%28USE%20THIS%20VERSION%29.html" }
+  ],
+  "redirects": [
+    { "source": "/tag.html", "destination": "https://pratheek3567.github.io/Tag-Game/", "permanent": false },
+    { "source": "/tag", "destination": "https://pratheek3567.github.io/Tag-Game/", "permanent": false }
+  ]
+}
