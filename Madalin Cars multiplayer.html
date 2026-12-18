@@ -2157,7 +2157,7 @@ return api;
   // Relays you can pick by hand (Settings → Technical, or when logging in).
   var PICK_RELAYS = ['wss://wisp.freewisp.org/', 'wss://anura.pro/'];
   // This version (tools/build.js fills it in). Newer ones come from your servers.
-  var BUILD = {"id":"1042d9f464dc","date":"2026-12-18","time":"2026-12-18T02:22Z"};
+  var BUILD = {"id":"14c7bd20afc6","date":"2026-12-18","time":"2026-12-18T02:37Z"};
   var UPDATE_AUTO = false;   // look for a newer version once a day
   var UPDATE_FROM = "https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Cars%20multiplayer.html";     // a copy made for one game: the address of its newest file
   // Only used by the unbuilt source file; the built index.html has libcurl.js inside it.
@@ -4043,7 +4043,18 @@ return api;
     t.url = url; t.title = ''; t.expect = null;
     setLoading(t, 'Starting ' + EXP_NAMES[t.exp] + '…');
     var relay = server.replace(/^http/, 'ws') + '/wisp/' + (token ? token + '/' : '');
-    t.frame.src = server + '/x/#' + new URLSearchParams({ e: t.exp, w: relay, u: url }).toString();
+    var launch = server + '/x/#' + new URLSearchParams({ e: t.exp, w: relay, u: url }).toString();
+    // Inside this page (another site's frame) the browser holds back what the engines need,
+    // so they run in their own browser tab unless this page comes from the server itself.
+    var sameSite = false; try { sameSite = new URL(server).origin === location.origin; } catch (e) {}
+    if (sameSite) { t.frame.src = launch; render(); return; }
+    var w = null; try { w = window.open(launch, '_blank'); } catch (e) {}
+    t.loading = '';
+    t.frame.srcdoc = '<!DOCTYPE html><meta charset="utf-8"><body style="font:15px/1.5 system-ui,sans-serif;background:#0f1115;color:#9aa1b2;text-align:center;padding:18vh 20px">' +
+      '<div style="font-size:34px">🚀</div><h2 style="color:#e8eaf0;margin:8px 0">' + esc(EXP_NAMES[t.exp]) + (w ? ' opened in a new browser tab' : ' runs in its own browser tab') + '</h2>' +
+      '<p>It can\'t run inside this page, so it gets a tab of its own.</p>' +
+      '<p><a href="' + esc(launch) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 18px;border-radius:8px;background:#5b8cff;color:#fff;text-decoration:none">' + (w ? 'Open it again' : 'Open ' + esc(url.replace(/^https?:\/\//, '').slice(0, 40))) + '</a></p>' +
+      '<p style="font-size:13px">To use it inside this page instead, open this from the server\'s own address.</p></body>';
     render();
   }
 
@@ -8742,11 +8753,6 @@ return api;
       file: 'https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%20(USE%20THIS%20VERSION).html',
       fileName: 'Madalin Stunt Cars.html',
       text: 'Drive supercars on huge stunt maps, alone or online with friends. Fast loading, graphics settings for slower computers.' },
-    { name: 'Madalin Stunt Cars 3', by: 'pratheek3567 (the owner)', repo: 'https://github.com/pratheek3567/Madalin-Cars',
-      site: 'https://madalin-cars.vercel.app/msc3', proxy: false,
-      file: 'https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%203.html',
-      fileName: 'Madalin Stunt Cars 3.html',
-      text: 'The newer Madalin game, with more maps (including the Port map), alone or online.' },
     { name: 'Tag', by: 'pratheek3567 (the owner)', repo: 'https://github.com/pratheek3567/Tag-Game',
       site: 'https://pratheek3567.github.io/Tag-Game/', proxy: false,
       file: 'https://raw.githubusercontent.com/pratheek3567/Tag-Game/main/index.html',
