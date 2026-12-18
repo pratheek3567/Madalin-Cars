@@ -5493,7 +5493,7 @@ return api;
     var cfg = { debug: DEBUG, big: big, token: docInfo.token, url: base, referrer: referrer || '', cookies: pageCookies(base),
                 storage: siteStore[docInfo.origin] || {}, modules: modules, imports: imports, refresh: refresh,
                 depth: docInfo.depth, parentUrl: par ? par.url : '', parentOrigin: par ? par.origin : '',
-                topUrl: top.url, topOrigin: top.origin, dpr: window.__spGameDpr || 0, muted: !!t.muted, keys: boundKeys(), boot: bootKind === 'url' ? BOOT_URL : '' };
+                topUrl: top.url, topOrigin: top.origin, dpr: window.__spGameDpr || 0, lite: LOW_DEVICE ? 1 : 0, muted: !!t.muted, keys: boundKeys(), boot: bootKind === 'url' ? BOOT_URL : '' };
     var csp = doc.createElement('meta');
     csp.setAttribute('http-equiv', 'Content-Security-Policy');
     csp.setAttribute('content', PAGE_CSP);
@@ -7728,6 +7728,14 @@ return api;
     if (spMuted) spSetMute(true);
     // The game draws at the chosen sharpness (window.devicePixelRatio is what it reads).
     var spDpr = +CFG.dpr || 0;
+    // On low-power computers: no edge smoothing, and ask for the faster graphics chip.
+    if (CFG.lite) try {
+      var realGC = W.HTMLCanvasElement.prototype.getContext;
+      W.HTMLCanvasElement.prototype.getContext = function (kind, o) {
+        if (/^(webgl2?|experimental-webgl)$/.test(kind)) o = Object.assign({}, o || {}, { antialias: false, powerPreference: 'high-performance' });
+        return realGC.call(this, kind, o);
+      };
+    } catch (e) {}
     try {
       var dprDesc = Object.getOwnPropertyDescriptor(W, 'devicePixelRatio') || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(W), 'devicePixelRatio');
       var realDpr = function () { try { return dprDesc && dprDesc.get ? dprDesc.get.call(W) : 1; } catch (e) { return 1; } };
@@ -8132,7 +8140,9 @@ return api;
 
   // Returns true when the key was a shortcut (so the page shouldn't also get it).
   var QUALITY = { fast: 0.75, normal: 1, sharp: Math.max(1.5, window.devicePixelRatio || 1) };
-  var quality = QUALITY[load("simpleProxyCurl.mcmQuality")] ? load("simpleProxyCurl.mcmQuality") : 'normal';
+  // Chromebooks and other low-power computers start on Fast (it can be changed any time).
+  var LOW_DEVICE = /CrOS/.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  var quality = QUALITY[load("simpleProxyCurl.mcmQuality")] ? load("simpleProxyCurl.mcmQuality") : LOW_DEVICE ? 'fast' : 'normal';
   window.__spGameDpr = QUALITY[quality];
   var qTimer = 0;
   function showQuality(ms) {
