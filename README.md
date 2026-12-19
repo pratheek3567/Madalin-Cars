@@ -1,8 +1,8 @@
 # Madalin Stunt Cars: Launcher
 
-An unofficial launcher that opens **Madalin Stunt Cars 2** with nothing else on the page.
+An unofficial launcher that opens **Madalin Stunt Cars 3** with nothing else on the page.
 
-> Madalin Stunt Cars 2 is made by **Madalin Games** and belongs to them. This project is not made by or connected to Madalin Games. Find their games at [madalingames.com](https://www.madalingames.com/).
+> Madalin Stunt Cars 3 and 2 are made by **Madalin Games** and belong to them. This project is not made by or connected to Madalin Games. Find their games at [madalingames.com](https://www.madalingames.com/).
 
 ## What it does
 
@@ -19,7 +19,8 @@ An unofficial launcher that opens **Madalin Stunt Cars 2** with nothing else on 
 
 ## Also here
 
-`Madalin Cars multiplayer.html` is an alternative: Madalin Cars Multiplayer, from a friend's copy of the game, with the same graphics setting and Settings page. It isn't part of the releases.
+- `Madalin Stunt Cars 2.html`: the older game, Madalin Stunt Cars 2, with the same settings. Online at `/msc2`.
+- `Madalin Cars multiplayer.html`: Madalin Cars Multiplayer, from a friend's copy of the game, with the same graphics setting and Settings page.
 
 ## Play
 

@@ -1,6 +1,8 @@
 name: Release
 
-# Pushing a version tag (like v1.0) publishes a release with the page as a download.
+# Pushing a version tag (like v1.7) publishes a release with the games as downloads.
+# The release's name is the tag's message (git tag -a v1.7 -m "Madalin Cars v1.4"),
+# so the names keep counting on from the last one (Madalin Cars v1.3, v1.4, ...).
 on:
   push:
     tags: ['v*']
@@ -13,12 +15,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          cp "Madalin Stunt Cars (USE THIS VERSION).html" madalin-stunt-cars.html
-          gh release create "$TAG" madalin-stunt-cars.html \
-            --title "Madalin Stunt Cars 2 Launcher $TAG" \
-            --notes "Download **madalin-stunt-cars.html** and double-click it to play. Unofficial launcher: Madalin Stunt Cars 2 is made by Madalin Games."
+          # Already made by hand: nothing to do.
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          TITLE="$(git tag -l --format='%(contents:subject)' "$TAG")"
+          [ -n "$TITLE" ] || TITLE="Madalin Cars $TAG"
+          cp "Madalin Stunt Cars (USE THIS VERSION).html" madalin-stunt-cars-3.html
+          cp "Madalin Stunt Cars 2.html" madalin-stunt-cars-2.html
+          cp "Madalin Cars multiplayer.html" madalin-cars-multiplayer.html
+          gh release create "$TAG" madalin-stunt-cars-3.html madalin-stunt-cars-2.html madalin-cars-multiplayer.html \
+            --title "$TITLE" \
+            --notes "Download a file and double-click it to play: **madalin-stunt-cars-3.html** (Madalin Stunt Cars 3, the main one), **madalin-stunt-cars-2.html** (Madalin Stunt Cars 2) or **madalin-cars-multiplayer.html** (Madalin Cars Multiplayer). Unofficial launcher: the games are made by Madalin Games."

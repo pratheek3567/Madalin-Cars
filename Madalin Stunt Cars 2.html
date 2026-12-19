@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Madalin Stunt Cars 3</title>
-<!-- Madalin Stunt Cars 3 launcher -->
+<title>Madalin Stunt Cars 2</title>
+<!-- Madalin Stunt Cars 2 launcher -->
 <style>
   :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa1b2; --accent:#5b8cff;
           --ok:#4cc38a; --warn:#e6b450; --bad:#ff7a7a; --hover:#232733; --onaccent:#fff; }
@@ -381,9 +381,9 @@ body.only #settingsPage { z-index:50 }
 </div>
 <div id="blackout" tabindex="-1" hidden></div>
 <div class="toast" id="toast" hidden></div>
-<noscript><div style="font:16px/1.5 system-ui,sans-serif;color:#fff;background:#111;padding:24px;position:fixed;inset:0;z-index:99"><p><b>Madalin Stunt Cars 3 can't start here: JavaScript is off for this file.</b></p><p>Play it online instead: <a style="color:#8ab4ff" href="https://madalin-cars.vercel.app/msc3">madalin-cars.vercel.app/msc3</a></p><p>On a Chromebook, a file opened from the Files app's preview never runs JavaScript. Open the file in Chrome instead: right-click it in Files, then <b>Open with</b> → <b>Chrome</b>.</p></div></noscript>
+<noscript><div style="font:16px/1.5 system-ui,sans-serif;color:#fff;background:#111;padding:24px;position:fixed;inset:0;z-index:99"><p><b>Madalin Stunt Cars 2 can't start here: JavaScript is off for this file.</b></p><p>Play it online instead: <a style="color:#8ab4ff" href="https://madalin-cars.vercel.app/msc2">madalin-cars.vercel.app/msc2</a></p><p>On a Chromebook, a file opened from the Files app's preview never runs JavaScript. Open the file in Chrome instead: right-click it in Files, then <b>Open with</b> → <b>Chrome</b>.</p></div></noscript>
 <div id="gq" class="fade" title="How sharp the game looks. Sharper is slower.">Graphics<button type="button" data-q="fast">Fast</button><button type="button" data-q="normal">Normal</button><button type="button" data-q="sharp">Sharp</button><button type="button" id="gqSug" title="Suggest new features or maps">💡 Suggest</button><small><span class="kname" data-act="graphics">Alt+G</span> · <span class="kname" data-act="settings">Alt+S</span> settings</small></div>
-<div id="credit">Unofficial launcher. Madalin Stunt Cars 3 is made by Madalin Games. <a href="https://www.madalingames.com/" target="_blank" rel="noopener">madalingames.com</a> · Got an idea? <a href="#" id="credSug">Suggest a new feature or map</a></div>
+<div id="credit">Unofficial launcher. Madalin Stunt Cars 2 is made by Madalin Games. <a href="https://www.madalingames.com/" target="_blank" rel="noopener">madalingames.com</a> · Got an idea? <a href="#" id="credSug">Suggest a new feature or map</a></div>
 <div id="tabMenu" role="menu" hidden></div>
 <div id="tryBar" role="alert" hidden><div class="grow"><b id="tryTitle">This page didn't load.</b><br><span id="tryText">Another way of loading it may work:</span></div>
   <div class="btns" id="tryBtns"></div><button type="button" class="ghost" id="tryX" aria-label="Close">&#215;</button></div>
@@ -393,7 +393,7 @@ body.only #settingsPage { z-index:50 }
 <div id="stage">
   <div id="home">
   <main>
-    <div class="titlerow"><h1>Madalin Stunt Cars 3</h1>
+    <div class="titlerow"><h1>Madalin Stunt Cars 2</h1>
       </div>
     <p class="sub">Enter a web address or a search. Sites open right here in this file.</p>
 
@@ -625,7 +625,7 @@ body.only #settingsPage { z-index:50 }
         </section>
 
         <section class="spane" data-pane="about" hidden>
-          <h3>About</h3><p class="note">Madalin Stunt Cars 3.</p>
+          <h3>About</h3><p class="note">Madalin Stunt Cars 2.</p>
           <div class="scard">
             <div class="srow"><div class="what"><b>Source code</b><span>Updates, instructions and the server.</span></div>
               </div>
@@ -659,7 +659,7 @@ body.only #settingsPage { z-index:50 }
 </div>
 
 <!-- libcurl.js (LGPL-3.0-or-later, https://github.com/ading2210/libcurl.js). `npm run build` puts it here. -->
-<script>/* libcurl.js 0.7.5, unmodified. LGPL-3.0-or-later. Source and license: https://github.com/ading2210/libcurl.js */
+<script>/* libcurl.js 0.7.5, with one small patch (bad response header values no longer hang a request; see create_response). LGPL-3.0-or-later. Source and license: https://github.com/ading2210/libcurl.js */
 /*
 ading2210/libcurl.js - A port of libcurl to WASM for the browser.
 Copyright (C) 2024 ading2210
@@ -1515,8 +1515,12 @@ Several C libraries are used, and their licenses are listed below:
       let body_ptr = null; 
 
       let headers_callback = (stream) => {
-        let response_json = c_func_str(_http_get_info, [http_handle]);
-        let response = this.constructor.create_response(stream, JSON.parse(response_json));
+        let response;
+        try {
+          let response_json = c_func_str(_http_get_info, [http_handle]);
+          response = this.constructor.create_response(stream, JSON.parse(response_json));
+        }
+        catch (e) { reject(e); return; }
         
         if (params.redirect === "error" && response.status >= 300 && response.status < 400) {
           finish_callback(-2);
@@ -1599,6 +1603,9 @@ Several C libraries are used, and their licenses are listed below:
   }
 
   static create_response(response_data, response_info) {
+    //Patched: a header value the browser can't hold (bytes past Latin-1, line breaks) would throw
+    //below and leave the request hanging forever, so tidy such values first.
+    response_info.headers = (response_info.headers || []).filter(h => /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(h[0])).map(h => [h[0], String(h[1]).replace(/[\r\n\0]/g, " ").replace(/[^\x00-\xff]/g, "?")]);
     response_info.ok = response_info.status >= 200 && response_info.status < 300;
     response_info.statusText = status_messages[response_info.status] || "";
     if (response_info.status === 204 || response_info.status === 205) {
@@ -2203,15 +2210,15 @@ return api;
   // Relays you can pick by hand (Settings → Technical, or when logging in).
   var PICK_RELAYS = ['wss://wisp.freewisp.org/', 'wss://anura.pro/'];
   // This version (tools/build.js fills it in). Newer ones come from your servers.
-  var BUILD = {"id":"e26f042d7f4c","date":"2026-12-19","time":"2026-12-19T16:53Z"};
+  var BUILD = {"id":"cb32c4371403","date":"2026-12-19","time":"2026-12-19T18:36Z"};
   var UPDATE_AUTO = false;   // look for a newer version once a day
-  var UPDATE_FROM = "https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%203.html";     // a copy made for one game: the address of its newest file
+  var UPDATE_FROM = "https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%202.html";     // a copy made for one game: the address of its newest file
   // Only used by the unbuilt source file; the built index.html has libcurl.js inside it.
   var LIBCURL_CDN = 'https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl_full.js';
 
   var KEY = {
     server: 'simpleProxyCurl.server', token: 'simpleProxyCurl.token', mode: 'simpleProxyCurl.mode', relay: 'simpleProxyCurl.relay', scripts: 'simpleProxyCurl.scripts',
-    engine: 'simpleProxyCurl.engine', vpn: 'simpleProxyCurl.vpn', adblock: 'simpleProxyCurl.adblock', backup: 'simpleProxyCurl.backup', pin: 'simpleProxyCurl.serverPin', updated: 'simpleProxyCurl.updateCheck', hide: 'simpleProxyCurl.hide', full: 'simpleProxyCurl.msc3Full', history: 'simpleProxyCurl.msc3History', bookmarks: 'simpleProxyCurl.bookmarks',
+    engine: 'simpleProxyCurl.engine', vpn: 'simpleProxyCurl.vpn', adblock: 'simpleProxyCurl.adblock', backup: 'simpleProxyCurl.backup', pin: 'simpleProxyCurl.serverPin', updated: 'simpleProxyCurl.updateCheck', hide: 'simpleProxyCurl.hide', full: 'simpleProxyCurl.gameFull', history: 'simpleProxyCurl.gameHistory', bookmarks: 'simpleProxyCurl.bookmarks',
   };
   var ENGINES = {
     ddg: ['DuckDuckGo', 'https://html.duckduckgo.com/html/?q='],
@@ -2942,9 +2949,9 @@ return api;
   }
 
   var GAME_FILES = /^https:\/\/www\.madalingames\.com\/wp-content\/uploads\/games\/webgl\//i;
-  var GAME_CACHE = "msc3-files-v1";
+  var GAME_CACHE = "msc2-files-v3";
   // Copies saved by older versions could still be packed; throw them away.
-  try { if (window.caches) [].forEach(function (n) { caches.delete(n).catch(function () {}); }); } catch (e) {}
+  try { if (window.caches) ["msc2-files-v1","msc2-files-v2"].forEach(function (n) { caches.delete(n).catch(function () {}); }); } catch (e) {}
   async function gameCache() {
     try { return window.caches && window.isSecureContext ? await caches.open(GAME_CACHE) : null; } catch (e) { return null; }
   }
@@ -3770,8 +3777,8 @@ return api;
     gameStillHere();
     drawGameState();
     if (!t.loading) $('progress').style.width = '0';
-    var title = "Madalin Stunt Cars 3";
-    if ($('blackout').hidden) document.title = "Madalin Stunt Cars 3"; else titleBeforeHide = title;   // the black screen keeps a blank title
+    var title = "Madalin Stunt Cars 2";
+    if ($('blackout').hidden) document.title = "Madalin Stunt Cars 2"; else titleBeforeHide = title;   // the black screen keeps a blank title
     if (onHome) { renderLists(); syncModeRadios(); }
     updateBar();
   }
@@ -6210,7 +6217,16 @@ return api;
         tabs.forEach(function (tt) { each(tt.doc); });
         break;
       }
-      case 'idb': if (doc.origin && d.dbs) { siteIdb[doc.origin] = d.dbs; kvSet('idb:' + doc.origin, d.dbs); } break;
+      case 'idb': if (doc.origin && d.dbs) {
+        // Only the databases that changed come (null: deleted, or too big to keep).
+        // The saved copy is read first if it isn't here yet, so the others aren't lost.
+        var io = doc.origin, part = d.dbs;
+        (siteIdb[io] || !keepData ? Promise.resolve(siteIdb[io]) : kvGet('idb:' + io)).then(function (v) {
+          var keep = siteIdb[io] || (v && typeof v === 'object' ? v : {});
+          Object.keys(part).forEach(function (n) { if (part[n]) keep[n] = part[n]; else delete keep[n]; });
+          siteIdb[io] = keep; kvSet('idb:' + io, keep);
+        });
+      } break;
       case 'hist': if (d.n < 0) back(t); else forward(t); break;
       case 'key': if (t.id === activeId) handleKey(d); break;
       case 'found': if (isTop && t.id === activeId) drawFound(d.r); break;
@@ -6772,14 +6788,39 @@ return api;
         ]);
         return loaded;
       }
-      function saveSoon() {
+      // Only the databases that changed are sent, at most every 1.5 s. Very big ones (a game
+      // engine's copy of its own files, often tens of MB) stay in memory only: copying them on
+      // every write made games stutter while they loaded.
+      var dirty = {}, BIG = 16 * 1048576;
+      function bytesOf(x) {
+        var n = 0, seen = 0;
+        function walk(v, d) {
+          if (n > BIG || v == null || d > 6) return;
+          if (typeof v === 'string') { n += v.length * 2; return; }
+          if (typeof v !== 'object') { n += 8; return; }
+          if (v instanceof ArrayBuffer) { n += v.byteLength; return; }
+          if (ArrayBuffer.isView(v)) { n += v.byteLength; return; }
+          if (typeof Blob !== 'undefined' && v instanceof Blob) { n += v.size; return; }
+          if (++seen > 200000) { n = BIG + 1; return; }
+          for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) walk(v[k], d + 1);
+        }
+        Object.keys(x.stores || {}).forEach(function (sn) { (x.stores[sn].records || []).forEach(function (r) { walk(r.value, 0); }); });
+        return n;
+      }
+      function saveSoon(name) {
+        dirty[name] = 1;
         if (saveTimer) return;
         saveTimer = setTimeout(function () {
           saveTimer = 0;
-          var out = {};
-          Object.keys(dbs).forEach(function (n) { var x = dbs[n]; out[n] = { name: x.name, version: x.version, stores: x.stores }; });
-          post({ op: 'idb', dbs: out });
-        }, 400);
+          var out = {}, any = false;
+          Object.keys(dirty).forEach(function (n) {
+            var x = dbs[n];
+            out[n] = !x || bytesOf(x) > BIG ? null : { name: x.name, version: x.version, stores: x.stores };
+            any = true;
+          });
+          dirty = {};
+          if (any) post({ op: 'idb', dbs: out, part: 1 });
+        }, 1500);
       }
       var clone = function (v) { try { return reviveKeys(structuredClone(v), 0); } catch (e) { return v; } };
       function mk(C, props) {
@@ -6887,7 +6928,7 @@ return api;
             if (state.pending || state.done) return;
             state.done = true;
             fire(tx, 'complete');
-            if (mode !== 'readonly') saveSoon();
+            if (mode !== 'readonly') saveSoon(db.name);
             if (tx.__after) tx.__after();
           });
         }
@@ -7033,7 +7074,7 @@ return api;
       }
       function deleteDb(name) {
         var req = mk(W.IDBOpenDBRequest, { result: undefined, error: null, readyState: 'pending', onsuccess: null, onerror: null, onblocked: null, onupgradeneeded: null });
-        ready().then(function () { var old = dbs[name] ? dbs[name].version : 0; delete dbs[name]; saveSoon(); req.readyState = 'done'; fire(req, 'success', { oldVersion: old, newVersion: null }); });
+        ready().then(function () { var old = dbs[name] ? dbs[name].version : 0; delete dbs[name]; saveSoon(name); req.readyState = 'done'; fire(req, 'success', { oldVersion: old, newVersion: null }); });
         return req;
       }
       return mk(W.IDBFactory, { open: open, deleteDatabase: deleteDb, cmp: cmp,
@@ -8128,6 +8169,9 @@ return api;
       if (src === W) return cur.origin;
       if (depth && src === P) return CFG.parentOrigin;
       var fr = frameByWin(src);
+      // A frame the page sealed off (sandbox without allow-same-origin) has no origin, as in a
+      // normal browser: its messages say "null". Scratch checks this for the frame that loads its drawings.
+      if (fr) { var sb = getAttr.call(fr.el, 'sandbox'); if (sb != null && !/(^|\s)allow-same-origin(\s|$)/i.test(sb)) return 'null'; }
       return senders.get(src) || (fr ? fr.origin : o);
     } });
 
@@ -8825,7 +8869,7 @@ return api;
   var QUALITY = { fast: 0.75, normal: 1, sharp: Math.max(1.5, window.devicePixelRatio || 1) };
   // Chromebooks and other low-power computers start on Fast (it can be changed any time).
   var LOW_DEVICE = /CrOS/.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  var quality = QUALITY[load("simpleProxyCurl.msc3Quality")] ? load("simpleProxyCurl.msc3Quality") : LOW_DEVICE ? 'fast' : 'normal';
+  var quality = QUALITY[load("simpleProxyCurl.gameQuality")] ? load("simpleProxyCurl.gameQuality") : LOW_DEVICE ? 'fast' : 'normal';
   window.__spGameDpr = QUALITY[quality];
   var qTimer = 0;
   function showQuality(ms) {
@@ -8837,7 +8881,7 @@ return api;
   }
   function setQuality(q) {
     if (!QUALITY[q]) return;
-    quality = q; store("simpleProxyCurl.msc3Quality", q);
+    quality = q; store("simpleProxyCurl.gameQuality", q);
     window.__spGameDpr = QUALITY[q];
     tabs.forEach(function (t) { if (t.doc && t.doc.alive) t.doc.send({ sp: t.doc.token, op: 'dpr', v: QUALITY[q] }); });
     showQuality();
@@ -9410,7 +9454,7 @@ return api;
   // or, where that isn't possible, it downloads to open instead.
   async function installUpdate() {
     if (/^https?:$/.test(location.protocol) && window.top === window) { location.reload(); return; }
-    var name = "Madalin Stunt Cars 3.html";
+    var name = "Madalin Stunt Cars 2.html";
     try { var last = decodeURIComponent(location.pathname.split('/').pop()); if (/\.html?$/i.test(last)) name = last; } catch (e) {}
     var blob = new Blob([update.html], { type: 'text/html' });
     if (location.protocol === 'file:' && window.showSaveFilePicker) {
@@ -9444,16 +9488,16 @@ return api;
   // Games on the games page. repo: their GitHub; site: where the game runs; file: a
   // copy to download and open from the computer.
   var OWNER_GAMES = [
-    { name: 'Madalin Stunt Cars 2', by: 'pratheek3567 (the owner)', repo: 'https://github.com/pratheek3567/Madalin-Cars',
+    { name: 'Madalin Stunt Cars 3', by: 'pratheek3567 (the owner)', repo: 'https://github.com/pratheek3567/Madalin-Cars',
       site: 'https://madalin-cars.vercel.app/', proxy: false,
       file: 'https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%20(USE%20THIS%20VERSION).html',
-      fileName: 'Madalin Stunt Cars.html',
-      text: 'Drive supercars on huge stunt maps, alone or online with friends. Fast loading, graphics settings for slower computers.' },
-    { name: 'Madalin Stunt Cars 3', by: 'pratheek3567 (the owner)', repo: 'https://github.com/pratheek3567/Madalin-Cars',
-      site: 'https://madalin-cars.vercel.app/msc3', proxy: false,
-      file: 'https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%203.html',
       fileName: 'Madalin Stunt Cars 3.html',
-      text: 'The newer Madalin game, with more maps, alone or online.' },
+      text: 'Drive supercars on huge stunt maps, alone or online with friends. Fast loading, graphics settings for slower computers.' },
+    { name: 'Madalin Stunt Cars 2', by: 'pratheek3567 (the owner)', repo: 'https://github.com/pratheek3567/Madalin-Cars',
+      site: 'https://madalin-cars.vercel.app/msc2', proxy: false,
+      file: 'https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%202.html',
+      fileName: 'Madalin Stunt Cars 2.html',
+      text: 'The older Madalin game, alone or online.' },
     { name: 'Tag', by: 'pratheek3567 (the owner)', repo: 'https://github.com/pratheek3567/Tag-Game',
       site: 'https://pratheek3567.github.io/Tag-Game/', proxy: false,
       file: 'https://raw.githubusercontent.com/pratheek3567/Tag-Game/main/index.html',
@@ -9520,7 +9564,7 @@ return api;
   }
   /* ------------------------------------------------- suggestions to the owner */
   // Sent to every server this file knows (the owner's admin file reads them from there).
-  var SUGGEST_FROM = "msc3";
+  var SUGGEST_FROM = "game";
   function suggestTo(base, body) {
     var url = base.replace(/\/+$/, '');
     return fetch(url + '/__proxy/suggest', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: body, cache: 'no-store', credentials: 'omit' })
@@ -10244,7 +10288,7 @@ return api;
     full.parentNode.title = server ? '' : 'Full mode needs your own server. Add it with "Change server".';
     syncModeRadios();
     drawLimits(true);
-    document.body.classList.add("only");while (tabs.length) { var old = tabs.pop(); if (old.el) old.el.remove(); if (old.frame) old.frame.remove(); }newTab("https://www.madalingames.com/wp-content/uploads/games/webgl/M/msc3-files/005/msc3-webgl/", "curl"); gameOnly = true;setTimeout(function () { $("credit").classList.add("fade"); }, 8000);showQuality(12000);
+    document.body.classList.add("only");while (tabs.length) { var old = tabs.pop(); if (old.el) old.el.remove(); if (old.frame) old.frame.remove(); }newTab("https://www.madalingames.com/wp-content/uploads/games/webgl/M/MSC2-files/041/MSC2-WEBGL/", "curl"); gameOnly = true;setTimeout(function () { $("credit").classList.add("fade"); }, 8000);showQuality(12000);
     tabsRestored = true;
     updateStatus();
   }
