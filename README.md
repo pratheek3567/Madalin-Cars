@@ -10,9 +10,12 @@ An unofficial launcher that opens **Madalin Stunt Cars 3** with nothing else on 
 |---|---|
 | **Just the game** | Opens straight into the game, no menus or extra pages around it. |
 | **No sign-in** | No password and no account needed. Open it and play. |
-| **Fast loading** | Downloads quickly, and loads almost instantly the next time because the game is kept in your browser. |
-| **Graphics setting** | **Fast**, **Normal** or **Sharp**, at the top right when the game opens, or press **Alt+G** any time. Fast runs best on slow computers; Sharp looks best. |
-| **Settings (Alt+S)** | Graphics, full screen and sound, keyboard shortcuts (change any of them, or reset them), a hide screen (**Alt+B**), suggestions to the owner, and **Check for updates**. |
+| **Fast loading** | Downloads quickly, and loads almost instantly the next time because the game and the maps you played are kept in your browser. |
+| **Controller** | Plug in an Xbox, PlayStation, Switch or USB controller and drive: the stick steers smoothly, the triggers are gas and brake, and the buttons do nitro, handbrake, camera and more. Change any button in Settings → Controller. The right stick moves a pointer for the game's menus. |
+| **Graphics** | **Fastest**, **Fast**, **Normal** or **Sharp**, at the top right when the game opens, or press **Alt+G** any time. With **Auto** on, they go lower by themselves when the game lags, and back up when it runs smoothly. |
+| **FPS counter** | Bottom left: how many pictures a second the game draws. **Alt+X** hides or shows it. |
+| **Pictures and clips** | **Alt+P** saves a picture of the game. **Alt+R** records a clip with sound, up to 5 minutes, and pressing it again saves it. Both go to your downloads. |
+| **Settings (Alt+S)** | Graphics, pictures and clips, full screen and sound, controller buttons, keyboard shortcuts (change any of them, or reset them), a hide screen (**Alt+B**), suggestions to the owner, and **Check for updates**. |
 | **No stuck keys** | If the page loses the keyboard for a moment, held keys are let go, so the car doesn't keep braking or reversing. |
 | **Works where the game is blocked** | Opens on many networks that block game sites. |
 | **Online multiplayer** | The game's **Multiplayer** works too: join a room or make your own. |
@@ -21,6 +24,22 @@ An unofficial launcher that opens **Madalin Stunt Cars 3** with nothing else on 
 
 - `Madalin Stunt Cars 2.html`: the older game, Madalin Stunt Cars 2, with the same settings. Online at `/msc2`.
 - `Madalin Cars multiplayer.html`: Madalin Cars Multiplayer, from a friend's copy of the game, with the same graphics setting and Settings page.
+
+## Controller
+
+| Xbox | PlayStation | Does |
+|---|---|---|
+| Left stick or D-pad ← → | same | Steer |
+| RT / LT | R2 / L2 | Gas / brake and reverse |
+| A / B | Cross / Circle | Nitro / handbrake |
+| X / Y | Square / Triangle | Reset the car / camera |
+| LB / RB | L1 / R1 | Gear down / up (with manual gears) |
+| D-pad ↑ / ↓ | same | Police lights / back to the start |
+| Left stick click | L3 | Rear view mirror |
+| View / Menu | Share / Options | Take a picture / Settings |
+| Right stick, then A | Right stick, then Cross | Pointer for menus, and click |
+
+If it isn't noticed, press any button on it. Only one controller plays at a time: the one you pressed last.
 
 ## Play
 
@@ -32,7 +51,7 @@ The first load downloads the whole game, which is large, so it takes a little wh
 
 ## Tips
 
-- If it's laggy, press **Alt+G** for **Fast**, lower the graphics in the game's own settings, and close other tabs.
+- If it's laggy, leave **Auto** on or press **Alt+G** for **Fastest**, lower the graphics in the game's own settings, and close other tabs.
 - **Alt+F** or **F11** for full screen.
 - If it gets stuck loading, refresh the page. A server that has been asleep can take up to a minute to wake up the first time.
 - If the game server is down, the page loads the game another way by itself. The first load is slower then (a few minutes); after that the game starts from your browser's copy.
