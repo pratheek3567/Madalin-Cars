@@ -6,9 +6,3 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
-
-[[redirects]]
-  from = "/tag.html"
-  to = "https://pratheek3567.github.io/Tag-Game/"
-  status = 302
-  force = true
