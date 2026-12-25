@@ -27,7 +27,7 @@ jobs:
           git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
           TITLE="$(git tag -l --format='%(contents:subject)' "$TAG")"
           [ -n "$TITLE" ] || TITLE="Madalin Cars $TAG"
-          cp "Madalin Stunt Cars 3 (USE THIS VERSION).html" madalin-stunt-cars-3.html
+          cp "Madalin Stunt Cars (USE THIS VERSION).html" madalin-stunt-cars-3.html
           cp "Madalin Stunt Cars 2.html" madalin-stunt-cars-2.html
           cp "Madalin Cars multiplayer.html" madalin-cars-multiplayer.html
           gh release create "$TAG" madalin-stunt-cars-3.html madalin-stunt-cars-2.html madalin-cars-multiplayer.html \

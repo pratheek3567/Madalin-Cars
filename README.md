@@ -22,7 +22,7 @@ An unofficial launcher that opens **Madalin Stunt Cars 3** with nothing else on 
 
 ## Also here
 
-- `Madalin Stunt Cars 3 (USE THIS VERSION).html`: the main game, Madalin Stunt Cars 3. Online at the main address.
+- `Madalin Stunt Cars (USE THIS VERSION).html`: the main game, Madalin Stunt Cars 3. Online at the main address.
 - `Madalin Stunt Cars 2.html`: the older game, Madalin Stunt Cars 2, with the same settings. Online at `/msc2`.
 - `Madalin Cars multiplayer.html`: Madalin Cars Multiplayer, from a friend's copy of the game, with the same graphics setting and Settings page.
 
@@ -45,7 +45,7 @@ If it isn't noticed, press any button on it. Only one controller plays at a time
 ## Play
 
 - **Online:** open the launcher's web address.
-- **From your computer:** download `Madalin Stunt Cars 3 (USE THIS VERSION).html` from this page, then open it in Chrome.
+- **From your computer:** download `Madalin Stunt Cars (USE THIS VERSION).html` from this page, then open it in Chrome.
 - **On a Chromebook:** open the file in Chrome itself (right-click it in Files, then **Open with** → **Chrome**). The Files app's preview never runs JavaScript, so the game can't start there. If JavaScript is turned off for files on your Chromebook, play online instead.
 
 The first load downloads the whole game, which is large, so it takes a little while. After that it starts much faster.

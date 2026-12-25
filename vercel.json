@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/Madalin%20Stunt%20Cars%203%20%28USE%20THIS%20VERSION%29.html"
+      "destination": "/Madalin%20Stunt%20Cars%20%28USE%20THIS%20VERSION%29.html"
     },
     {
       "source": "/msc3",
-      "destination": "/Madalin%20Stunt%20Cars%203%20%28USE%20THIS%20VERSION%29.html"
+      "destination": "/Madalin%20Stunt%20Cars%20%28USE%20THIS%20VERSION%29.html"
     },
     {
       "source": "/msc2",
