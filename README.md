@@ -24,7 +24,9 @@ An unofficial launcher that opens **Madalin Stunt Cars 3** with nothing else on 
 
 - `Madalin Stunt Cars (USE THIS VERSION).html`: the main game, Madalin Stunt Cars 3. Online at the main address.
 - `Madalin Stunt Cars 2.html`: the older game, Madalin Stunt Cars 2, with the same settings. Online at `/msc2`.
-- `Madalin Cars multiplayer.html`: Madalin Cars Multiplayer, from a friend's copy of the game, with the same graphics setting and Settings page.
+- `Madalin Cars multiplayer.html`: Madalin Cars Multiplayer, from a friend's copy of the game, with the same graphics setting and Settings page. Online at `/mcm`.
+
+The last two are older and don't get updates. They say so when they open, with a button to Madalin Stunt Cars 3.
 
 ## Controller
 

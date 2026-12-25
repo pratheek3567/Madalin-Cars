@@ -680,6 +680,33 @@ body.only #settingsPage { z-index:50 }
 </style>
 </head>
 <body>
+<!-- A newer game is out: said as soon as this one opens. -->
+<div id="useMsc3"></div>
+<script>
+(function () {
+  var box = document.getElementById('useMsc3'), root = box.attachShadow({ mode: 'open' }), RAW = 'pratheek3567/Madalin-Cars', NAME = 'Madalin%20Stunt%20Cars%20(USE%20THIS%20VERSION).html';
+  box.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
+  root.innerHTML = '<style>.o{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;font:16px/1.45 system-ui,sans-serif}' +
+    '.b{box-sizing:border-box;max-width:440px;width:100%;background:#17191f;color:#eceef2;border:1px solid #333843;border-radius:10px;padding:22px}h2{margin:0 0 8px;font-size:20px}p{margin:0 0 16px;color:#b9bec9}' +
+    'button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 14px;margin:0 8px 8px 0;cursor:pointer;background:#5b8cff;color:#fff}button.g{background:#2a2e38;color:#eceef2}button:focus-visible{outline:2px solid #fff}</style>' +
+    '<div class="o"><div class="b" role="alertdialog" aria-modal="true" aria-labelledby="h"><h2 id="h">Madalin Stunt Cars 3 is available</h2><p>This game is older and doesn\u2019t get updates anymore. Please use Madalin Stunt Cars 3, the updated version.</p>' +
+    '<button id="go">Play Stunt Cars 3</button><button id="get" class="g">Download it</button><button id="no" class="g">Keep playing this one</button></div></div>';
+  var $ = function (id) { return root.getElementById(id); };
+  $('go').onclick = function () { location.href = 'https://madalin-cars.vercel.app/'; };
+  $('no').onclick = function () { box.remove(); };
+  $('get').onclick = async function () {
+    var b = this, from = ['https://raw.githubusercontent.com/' + RAW + '/main/' + NAME, 'https://cdn.jsdelivr.net/gh/' + RAW + '@main/' + NAME], text = '';
+    b.disabled = true; b.textContent = 'Downloading\u2026';
+    for (var i = 0; i < from.length && !/<html/i.test(text); i++) try { var r = await fetch(from[i], { cache: 'no-store' }); if (r.ok) text = await r.text(); } catch (e) {}
+    if (/<html/i.test(text)) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/html' })); a.download = 'Madalin Stunt Cars 3.html';
+      root.appendChild(a); a.click(); a.remove(); b.textContent = 'Downloaded. Open that file';
+    } else b.textContent = 'Couldn\u2019t download it';
+    setTimeout(function () { b.disabled = false; b.textContent = 'Download it'; }, 6000);
+  };
+  setTimeout(function () { $('go').focus(); }, 0);
+})();
+</script>
 
 <div id="chrome" hidden>
   <div class="tabs" id="tabs"><button type="button" id="newTab" title="New tab (Alt+T)">+</button></div>
