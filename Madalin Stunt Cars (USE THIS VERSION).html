@@ -50,7 +50,7 @@ var spNewer = (function (APP, MINE) {
     document.open(); document.write(html); document.close();
   }).catch(function () { me.drop(); location.reload(); });
   return me;
-})('msc3', {"id":"bca8329184d8","date":"2026-12-25","time":"2026-12-25T07:43Z"});
+})('msc3', {"id":"9707d4516f0f","date":"2026-12-26","time":"2026-12-26T06:07Z"});
 </script>
 <!-- /newer -->
 <!-- Madalin Stunt Cars 3 launcher -->
@@ -671,10 +671,6 @@ body.only #playBtn{display:none!important}
 /* The short messages go below the graphics bar, not over its buttons. */
 .toast{top:62px}
 @media(max-width:560px){.toast{top:96px}}
-/* Settings: the drawing of a controller that shows which button does what. */
-#padPic{display:block;width:100%;max-width:340px;margin:0 auto 14px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linejoin:round}
-#padPic [data-b].want{stroke:var(--accent)}#padPic [data-b].lit{fill:var(--accent);stroke:var(--accent)}
-#padPic text{fill:var(--text);stroke:none;font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
 .fade{opacity:0;pointer-events:none!important}
 #snav [data-pane=general], #snav [data-pane=tech], #snav [data-pane=exp], #snav [data-pane=privacy], #snav [data-pane=files] { display:none!important }
 body.only #settingsPage { z-index:50 }
@@ -994,7 +990,6 @@ body.only #settingsPage { z-index:50 }
     <div class="sgrid">
       <nav class="snav" id="snav">
         <button type="button" data-pane="graphics" class="on">Game</button>
-        <button type="button" data-pane="pad">Controller</button>
         <button type="button" data-pane="general">General</button>
         <button type="button" data-pane="privacy">Privacy and data</button>
         <button type="button" data-pane="files">Files and backup</button>
@@ -1031,29 +1026,6 @@ body.only #settingsPage { z-index:50 }
             <div class="srow"><div class="what"><b>Full reset</b><span>Puts this page back the way it was the first time you opened it, and downloads the game again.</span></div>
               <button type="button" class="ghost warnbtn" data-reset>Full reset…</button></div>
           </div>
-        </section>
-        <section class="spane" data-pane="pad" hidden>
-          <h3>Controller</h3><p class="note">Xbox, PlayStation, Switch and most USB controllers. The left stick or the D-pad steers.</p>
-          <div class="scard">
-          <svg id="padPic" viewBox="0 0 320 196" aria-hidden="true">
-            <path data-b="6" d="M80 27c1-14 9-21 20-21 9 0 14 6 14 14v9z"/><path data-b="7" d="M240 27c-1-14-9-21-20-21-9 0-14 6-14 14v9z"/>
-            <path data-b="4" d="M66 48c7-10 20-15 36-15h26v11h-26c-12 0-20 3-26 10z"/><path data-b="5" d="M254 48c-7-10-20-15-36-15h-26v11h26c12 0 20 3 26 10z"/>
-            <path d="M96 46c-24 0-38 9-46 32-12 34-27 72-18 95 7 17 28 14 42-4l21-26c6-7 13-10 23-10h84c10 0 17 3 23 10l21 26c14 18 35 21 42 4 9-23-6-61-18-95-8-23-22-32-46-32z"/>
-            <circle cx="93" cy="82" r="21"/><circle data-b="10" cx="93" cy="82" r="14"/><circle cx="196" cy="117" r="21"/><circle data-b="11" cx="196" cy="117" r="14"/>
-            <path data-b="12" d="M117 110V97h14v13l-7 6z"/><path data-b="13" d="M117 124v13h14v-13l-7-6z"/><path data-b="14" d="M117 110h-13v14h13l6-7z"/><path data-b="15" d="M131 110h13v14h-13l-6-7z"/>
-            <circle data-b="3" cx="230" cy="62" r="10"/><circle data-b="2" cx="210" cy="82" r="10"/><circle data-b="1" cx="250" cy="82" r="10"/><circle data-b="0" cx="230" cy="102" r="10"/>
-            <circle data-b="8" cx="143" cy="80" r="6"/><circle data-b="9" cx="177" cy="80" r="6"/><circle cx="160" cy="62" r="8"/>
-            <text data-t="3" x="230" y="62.5"></text><text data-t="2" x="210" y="82.5"></text><text data-t="1" x="250" y="82.5"></text><text data-t="0" x="230" y="102.5"></text>
-          </svg>
-            <div class="srow"><div class="what"><b>Use a controller</b><span id="padState"></span></div>
-              <label class="switch"><input type="checkbox" id="padToggle" aria-label="Use a controller"><span></span></label></div>
-          </div>
-          <div class="scard"><h4>Buttons</h4><p class="note">Click one, then press the button you want on the controller. Backspace clears it.</p>
-            <div class="kgrid" id="padList"></div>
-            <div class="srow"><div class="what"><b>Reset to default</b><span>Puts every button back the way it came.</span></div>
-              <button type="button" class="ghost" id="padReset">Reset to default</button></div>
-          </div>
-          <div class="scard"><h4>Menus</h4><p class="note" style="margin:0">Move the right stick and a pointer appears. Press the bottom button (A or Cross) or the right stick to click. It goes away by itself after a few seconds.</p></div>
         </section>
         <section class="spane" data-pane="general" hidden>
           <h3>General</h3><p class="note">How pages open. Changes apply to the next page you open.</p>
@@ -1436,7 +1408,7 @@ var spReset = (function (GAME) {
     if (me.done) return;
     var limits = read(PRE + 'limits');
     var list = GAME.name
-      ? ['its graphics, controller, shortcut and page settings', 'what the game saved here (cars, scores and its own settings)', 'the downloaded game files; they download again next time']
+      ? ['its graphics, shortcut and page settings', 'what the game saved here (cars, scores and its own settings)', 'the downloaded game files; they download again next time']
       : ['your saved password, bookmarks, history and notes', 'every setting, and how your home screen looks', 'logins and saved data of the sites you used here', 'saved copies of files and icons'];
     say('Full reset', '<p>This puts ' + esc(NAME) + ' back the way it was the first time you opened it. It deletes from this browser:</p><ul>' +
       list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
@@ -3090,7 +3062,7 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
   // Relays you can pick by hand (Settings → Technical, or when logging in).
   var PICK_RELAYS = ['wss://wisp.freewisp.org/', 'wss://anura.pro/'];
   // This version (tools/build.js fills it in). Newer ones come from your servers.
-  var BUILD = {"id":"bca8329184d8","date":"2026-12-25","time":"2026-12-25T07:43Z"};
+  var BUILD = {"id":"9707d4516f0f","date":"2026-12-26","time":"2026-12-26T06:07Z"};
   var UPDATE_AUTO = false;   // look for a newer version once a day
   var UPDATE_FROM = "https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%20(USE%20THIS%20VERSION).html";     // a copy made for one game: the address of its newest file
   var UPDATE_GIT = '';   // where new versions are published
@@ -11390,7 +11362,7 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
                 frags: frags, pics: frags.from, written: written, shadow: trees.length > 1 ? 1 : 0, site: siteName(hostOf(base)), at: filesAtOnce(), ahead: atOnce.ahead,
                 name: (par ? docInfo.fname : t.winName) || '', opener: by ? { url: by.origin === docInfo.origin ? by.url : null } : null,
                 depth: docInfo.depth, srcdoc: docInfo.srcdoc ? 1 : 0, quiet: docInfo.quiet ? 1 : 0, lone: docInfo.lone ? 1 : 0, parentUrl: par ? par.url : '', parentOrigin: par ? par.origin : '',
-                topUrl: top.url, topOrigin: top.origin, dpr: window.__spGameDpr || 0, lite: LOW_DEVICE ? 1 : 0, pad: padOn ? 1 : 0, muted: !!t.muted, rtc: rtcOk ? 1 : 0, keys: boundKeys(), boot: bootKind === 'url' ? BOOT_URL : '', built: BUILT_IN,
+                topUrl: top.url, topOrigin: top.origin, dpr: window.__spGameDpr || 0, lite: LOW_DEVICE ? 1 : 0, pad: 1, muted: !!t.muted, rtc: rtcOk ? 1 : 0, keys: boundKeys(), boot: bootKind === 'url' ? BOOT_URL : '', built: BUILT_IN,
                 dark: darkFor(t) ? { known: darkKnown[siteOf(base)] || '', inside: !!par && top.darkState === 'inv' } : null,
                 around: around, ctype: docInfo.ctype || '', shown: docInfo.shown || '', away: docInfo.seen ? 0 : 1,
                 still1: light ? 1 : 0, hide: hiddenFor(base, !!par, top), menu: menuOn ? 1 : 0, spell: spellOn ? 1 : 0, pieces: pieceSizes(), nav: pageNav(), still: still && bootKind === 'url' ? 1 : 0 };
@@ -18502,15 +18474,10 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
     ps: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'PS', 'Touchpad'],
     nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', 'Minus', 'Plus', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Home', 'Capture']
   };
-  var padOn = load(KEY_PAD) !== '0', padId = -1, padKind = 'xbox', padLoop = 0, padWas = {}, padSaid = '', padWait = null, padTold = false, padHeld = [], padFree = false;
-  var padMap = (function () {
-    var o = {}, saved = loadJson(KEY_PADMAP);
-    PAD_DO.forEach(function (a) { o[a[0]] = a[3]; });
-    if (saved && typeof saved === 'object') Object.keys(saved).forEach(function (k) { if (k in o && (saved[k] === null || (saved[k] >= 0 && saved[k] < 40))) o[k] = saved[k]; });
-    return o;
-  })();
-  var PAD_MARKS = { xbox: ['A', 'B', 'X', 'Y'], ps: ['×', '○', '□', '△'], nintendo: ['B', 'A', 'Y', 'X'] };   // on the drawing in Settings
-  function padBtn(i) { return i === null ? 'not set' : PAD_NAMES[padKind][i] || 'Button ' + (i + 1); }
+  var padId = -1, padKind = 'xbox', padLoop = 0, padWas = {}, padSaid = '', padTold = false, padHeld = [], padFree = false, padMap = {};
+  PAD_DO.forEach(function (a) { padMap[a[0]] = a[3]; });
+  store(KEY_PAD, null); store(KEY_PADMAP, null);   // the buttons could be changed in older versions
+  function padBtn(i) { return PAD_NAMES[padKind][i] || 'Button ' + (i + 1); }
   function kindOf(id) { return /054c|dualsense|dualshock|playstation|ps[345]/i.test(id) ? 'ps' : /057e|nintendo|switch|joy-con/i.test(id) ? 'nintendo' : 'xbox'; }
   function thePad() {
     var all; try { all = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { return null; }   // the page around this one may not allow it
@@ -18564,23 +18531,17 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
   var padT = 0;
   function padTick(now) {
     padLoop = 0;
-    if (!padOn) { padStop(); return; }
     var g = thePad();
     if (!g) { padGone(); return; }
     padLoop = requestAnimationFrame(padTick);
     var dt = Math.min(0.05, (now - padT) / 1000); padT = now;
-    if (g.index !== padId) { padStop(); padId = g.index; padKind = kindOf(g.id); drawPad(g); hello(); padFree = false; }
+    if (g.index !== padId) { padStop(); padId = g.index; padKind = kindOf(g.id); hello(); padFree = false; }
     var down = []; g.buttons.forEach(function (b, i) { if (b.pressed || b.value > 0.5) down.push(i); });
-    // A button that's already down (the press that woke the controller up or chose a button, or one
+    // A button that's already down (the press that woke the controller up, or one
     // that's stuck) doesn't count until it's let go. The others work right away.
     if (!padFree) { padHeld = down; padFree = true; }
     padHeld = padHeld.filter(function (i) { return down.indexOf(i) >= 0; });
     down = down.filter(function (i) { return padHeld.indexOf(i) < 0; });
-    if (padWait) {                                          // Settings waits for a button
-      if (down.length) { givePad(padWait, down[0]); padFree = false; }
-      return;
-    }
-    if (settingsOpen && currentPane === 'pad') lightPad(down);
     var pointing = movePtr(g, dt, now), quiet = settingsOpen || !$('blackout').hidden;
     if (quiet && padSaid) padStop();
     PAD_DO.forEach(function (a) {
@@ -18603,76 +18564,24 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
     padSaid = say;
     gameSend('pad', { x: x, y: y });
   }
-  var PAD_LAUNCH = { snap: snap, record: record, settings: function () { if (settingsOpen) closeSettings(); else openSettings('pad'); } };
+  var PAD_LAUNCH = { snap: snap, record: record, settings: function () { if (settingsOpen) closeSettings(); else openSettings(); } };
   function padGone() {
     if (padId < 0) return;
     padStop(); padWas = {}; padId = -1; ptr.shown = 0; $('padPtr').hidden = true;
     gameSend('pad', { off: 1 });
-    drawPad(null); toast('Controller disconnected.');
+    toast('Controller disconnected.');
   }
   function hello() {
     if (padTold) { toast('Controller connected.'); return; }
     padTold = true;
     var bit = function (a, n) { return padMap[a] === null || !(a in padMap) ? '' : ', ' + padBtn(padMap[a]) + ' ' + n; };
-    toast('Controller connected: left stick steers' + bit('gas', 'gas') + bit('brake', 'brake') + bit('nitro', 'nitro') + '. All buttons: Settings → Controller.', true);
+    toast('Controller connected: left stick steers' + bit('gas', 'gas') + bit('brake', 'brake') + bit('nitro', 'nitro') + '.', true);
   }
-  function padLook() { if (padOn && !padLoop && !document.hidden) padLoop = requestAnimationFrame(padTick); }
+  function padLook() { if (!padLoop && !document.hidden) padLoop = requestAnimationFrame(padTick); }
   window.addEventListener('gamepadconnected', padLook);
   window.addEventListener('gamepaddisconnected', padLook);
   setInterval(function () { if (!padLoop && thePad()) padLook(); }, 1000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) { if (padLoop) cancelAnimationFrame(padLoop); padLoop = 0; padStop(); } else padLook(); });
-  function savePadMap() {
-    var diff = {}; PAD_DO.forEach(function (a) { if (padMap[a[0]] !== a[3]) diff[a[0]] = padMap[a[0]]; });
-    store(KEY_PADMAP, Object.keys(diff).length ? JSON.stringify(diff) : null);
-  }
-  function givePad(a, i) {
-    // A button does one thing: what had it before gets this one's old button.
-    var had = PAD_DO.filter(function (x) { return x[0] !== a && padMap[x[0]] === i; })[0];
-    if (had && i !== null) padMap[had[0]] = padMap[a];
-    padMap[a] = i; padWait = null;
-    savePadMap(); drawPad();
-    if (had && i !== null) toast(had[1] + ' moved to ' + padBtn(padMap[had[0]]) + '.', true);
-  }
-  function drawPad(g) {
-    if (g === undefined) g = padId >= 0 ? thePad() : null;
-    $('padState').textContent = !padOn ? 'Controllers are off.' : g ? 'Connected: ' + String(g.id).replace(/\s*\((standard gamepad|vendor|xinput).*$/i, '').slice(0, 60)
-      : 'None yet. Plug one in (or connect it by Bluetooth), then press any button on it.';
-    $('padToggle').checked = padOn;
-    $('padPic').querySelectorAll('[data-t]').forEach(function (x) { x.textContent = PAD_MARKS[padKind][x.dataset.t]; });
-    showBtn(padWait);
-    var list = $('padList'); list.textContent = '';
-    PAD_DO.forEach(function (a) {
-      var b = document.createElement('button'), k = document.createElement('span'), w = document.createElement('span');
-      b.type = 'button'; b.dataset.pad = a[0]; b.className = 'kbtn' + (padWait === a[0] ? ' wait' : '');
-      b.textContent = padWait === a[0] ? 'Press a button…' : padBtn(padMap[a[0]]);
-      k.className = 'k'; k.appendChild(b); w.textContent = a[1];
-      list.appendChild(k); list.appendChild(w);
-    });
-  }
-  // Shows on the drawing which button does what (a: the thing it does, or nothing).
-  function showBtn(a) { $('padPic').querySelectorAll('[data-b]').forEach(function (x) { x.classList.toggle('want', !!a && +x.dataset.b === padMap[a]); }); }
-  function lightPad(down) {
-    $('padPic').querySelectorAll('[data-b]').forEach(function (x) { x.classList.toggle('lit', down.indexOf(+x.dataset.b) >= 0); });
-    $('padList').querySelectorAll('.kbtn').forEach(function (b) { b.classList.toggle('lit', down.indexOf(padMap[b.dataset.pad]) >= 0); });
-  }
-  $('padList').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-pad]'); if (!b) return;
-    if (padId < 0) { toast('Press any button on your controller first, so this page can see it.'); return; }
-    padWait = padWait === b.dataset.pad ? null : b.dataset.pad; padFree = false; drawPad();
-  });
-  ['mouseover', 'focusin'].forEach(function (n) { $('padList').addEventListener(n, function (e) { var b = e.target.closest('[data-pad]'); if (b) showBtn(b.dataset.pad); }); });
-  $('padList').addEventListener('mouseleave', function () { showBtn(padWait); });
-  document.addEventListener('keydown', function (e) {
-    if (!padWait) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    if (e.key === 'Backspace' || e.key === 'Delete') givePad(padWait, null); else { padWait = null; drawPad(); }
-  }, true);
-  $('padToggle').addEventListener('change', function () {
-    padOn = this.checked; store(KEY_PAD, padOn ? null : '0');
-    if (!padOn) { padStop(); padId = -1; $('padPtr').hidden = true; }
-    gameSend('padon', { on: padOn }); drawPad(); padLook();
-  });
-  $('padReset').addEventListener('click', function () { PAD_DO.forEach(function (a) { padMap[a[0]] = a[3]; }); padWait = null; savePadMap(); drawPad(); toast('Controller buttons are back to the defaults.'); });
 
   /* the buttons */
   $('gq').addEventListener('click', function (e) {
@@ -18699,7 +18608,6 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
   }
   // The game's page is up (or was opened again): tell it what's on.
   function gameUp() { recording = false; clearInterval(recTimer); drawRec(); fpsNow = 0; auto.reset(); padSaid = ''; padWas = {}; meterOn(); drawQuality(); padLook(); }
-  drawPad(null);
   // What each shortcut does. A copy of this file made for one game adds its own.
   /* ------------------------------------------------- right-click menu in pages */
   // Runs inside each page and frame, after the page's own handlers: tells the app what was clicked, and does
