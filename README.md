@@ -47,7 +47,9 @@ If it isn't noticed, press any button on it. Only one controller plays at a time
 ## Play
 
 - **Online:** open the launcher's web address.
-- **From your computer:** download `Madalin Stunt Cars (USE THIS VERSION).html` from this page, then open it in Chrome.
+- **From your computer:** **[Download the game](https://madalin-cars.vercel.app/download)** (one file, always the newest), then open it in Chrome.
+  If that link doesn't answer, get the **[ZIP](https://github.com/pratheek3567/Madalin-Cars/archive/refs/heads/main.zip)**, unzip it and open `Madalin Stunt Cars (USE THIS VERSION).html` inside.
+  Don't use GitHub's own **Download raw file** button: it often saves a small page that says **Error 503** instead of the game.
 - **On a Chromebook:** open the file in Chrome itself (right-click it in Files, then **Open with** → **Chrome**). The Files app's preview never runs JavaScript, so the game can't start there. If JavaScript is turned off for files on your Chromebook, play online instead.
 
 The first load downloads the whole game, which is large, so it takes a little while. After that it starts much faster.
