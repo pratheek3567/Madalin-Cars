@@ -15,6 +15,21 @@
     {
       "source": "/mcm",
       "destination": "/Madalin%20Cars%20multiplayer.html"
+    },
+    {
+      "source": "/download",
+      "destination": "/Madalin%20Stunt%20Cars%20%28USE%20THIS%20VERSION%29.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/download",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Madalin Stunt Cars.html\""
+        }
+      ]
     }
   ]
 }
