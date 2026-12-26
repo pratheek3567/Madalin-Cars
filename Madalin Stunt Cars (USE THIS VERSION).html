@@ -50,7 +50,7 @@ var spNewer = (function (APP, MINE) {
     document.open(); document.write(html); document.close();
   }).catch(function () { me.drop(); location.reload(); });
   return me;
-})('msc3', {"id":"9707d4516f0f","date":"2026-12-26","time":"2026-12-26T06:07Z"});
+})('msc3', {"id":"be35d47da679","date":"2026-12-26","time":"2026-12-26T06:13Z"});
 </script>
 <!-- /newer -->
 <!-- Madalin Stunt Cars 3 launcher -->
@@ -649,6 +649,7 @@ var spNewer = (function (APP, MINE) {
 body.only #chrome{display:none!important}
 body.only #playBtn{display:none!important}
 #credit{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 10px;text-align:center;font:12px system-ui,sans-serif;color:#ccc;background:rgba(0,0,0,.55);transition:opacity .6s;pointer-events:none}
+.scard h4 .isnew{color:var(--accent);margin-left:8px}
 #credit a{color:#8ab4ff;pointer-events:auto}
 #gq{position:fixed;top:8px;right:8px;z-index:45;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 16px);padding:4px 6px;border-radius:8px;background:rgba(20,20,24,.88);color:#ddd;font:12px system-ui,sans-serif;transition:opacity .6s}
 #gq button{font:inherit;color:#ddd;background:#2a2a30;border:1px solid #444;border-radius:6px;padding:3px 8px;cursor:pointer;min-height:24px;display:inline-flex;align-items:center}
@@ -843,7 +844,7 @@ body.only #settingsPage { z-index:50 }
 <div id="gcard" class="fade"><div id="gcardPic"></div><span id="gcardText"></span></div>
 <div id="padPtr" hidden><svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 2l15 11-7 1.2L7.5 21z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 <button type="button" id="again" hidden>Try again</button>
-<div id="credit">Unofficial launcher. Madalin Stunt Cars 3 is made by Madalin Games. <a href="https://www.madalingames.com/" target="_blank" rel="noopener">madalingames.com</a> · Got an idea? <a href="#" id="credSug">Suggest a new feature or map</a></div>
+<div id="credit">Unofficial launcher. Madalin Stunt Cars 3 is made by Madalin Games. <a href="https://www.madalingames.com/" target="_blank" rel="noopener">madalingames.com</a> · <a href="#" id="credSug">Suggest a new feature or map</a> · <a href="#" id="credNews">What's new</a></div>
 <div id="menuBack" hidden></div>
 <div id="tabMenu" role="menu" hidden></div>
 <div id="tryBar" role="alert" hidden><div class="grow"><b id="tryTitle">This page didn't load.</b><br><span id="tryText">Another way of loading it may work:</span></div>
@@ -997,6 +998,7 @@ body.only #settingsPage { z-index:50 }
         <button type="button" data-pane="tech">Technical</button>
         <button type="button" data-pane="exp">Scramjet or Ultraviolet</button>
         <button type="button" data-pane="suggest">Suggestions</button>
+        <button type="button" data-pane="news">What's new</button>
         <button type="button" data-pane="about">About</button>
       </nav>
       <div class="spanes">
@@ -1254,12 +1256,18 @@ body.only #settingsPage { z-index:50 }
           </div>
         </section>
 
+        <section class="spane" data-pane="news" hidden>
+          <h3>What's new</h3><p class="note">What was added to this page, newest first.</p>
+          <div id="newsList"></div>
+        </section>
+
         <section class="spane" data-pane="about" hidden>
           <h3>About</h3><p class="note">Madalin Stunt Cars 3.</p>
           <div class="scard">
             <div class="srow"><div class="what"><b>Source code</b><span>This page and the other games.</span></div>
               <a class="gh" href="https://github.com/pratheek3567/Madalin-Cars" target="_blank" rel="noopener noreferrer">pratheek3567/Madalin-Cars</a></div>
             <div class="srow"><div class="what"><b>Version</b><span id="verText"></span></div>
+              <button type="button" class="ghost" id="newsBtn">What's new</button>
               <button type="button" class="ghost" id="verOld" hidden>Use my file's version</button>
               <button type="button" class="ghost" id="updBtn">Check for updates</button></div>
             
@@ -3062,7 +3070,7 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
   // Relays you can pick by hand (Settings → Technical, or when logging in).
   var PICK_RELAYS = ['wss://wisp.freewisp.org/', 'wss://anura.pro/'];
   // This version (tools/build.js fills it in). Newer ones come from your servers.
-  var BUILD = {"id":"9707d4516f0f","date":"2026-12-26","time":"2026-12-26T06:07Z"};
+  var BUILD = {"id":"be35d47da679","date":"2026-12-26","time":"2026-12-26T06:13Z"};
   var UPDATE_AUTO = false;   // look for a newer version once a day
   var UPDATE_FROM = "https://raw.githubusercontent.com/pratheek3567/Madalin-Cars/main/Madalin%20Stunt%20Cars%20(USE%20THIS%20VERSION).html";     // a copy made for one game: the address of its newest file
   var UPDATE_GIT = '';   // where new versions are published
@@ -18594,6 +18602,7 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
     gameKeyboard();
   });
   $('credSug').addEventListener('click', openSuggest);
+  $('credNews').addEventListener('click', function (e) { e.preventDefault(); openSettings('news'); });
   $('again').addEventListener('click', function () { location.reload(); });
   $('setQuality').addEventListener('click', function (e) { var q = e.target && e.target.dataset && e.target.dataset.q; if (q) setQuality(q); });
   $('setAuto').addEventListener('change', function () { setAuto(this.checked); });
@@ -23257,10 +23266,47 @@ var SP_ENGINES = { openssl: 'H4sIAAAAAAACCtS9B3hcx5kgWOnlbnQ3ACIQAPE6524YnKNn5Z1
     $('settingsPage').hidden = true;
     $('setBtn').classList.remove('on');
   }
+  /* ------------------------------------------------- what's new */
+  // What the game page's "What's new" says. Newest first; n goes up by one with each new entry.
+  var NEWS = [
+    { n: 5, day: '2026-12-25', what: [
+      ["What's new", 'This page.'],
+      ['Controller', 'Plug one in and drive, with the standard buttons. Its part of Settings is gone.'],
+      ['Download', 'The game as one file that is always the newest: madalin-cars.vercel.app/download']] },
+    { n: 4, day: '2026-12-24', what: [
+      ['Starts faster', 'The garage and the first map are ready when you click them.'],
+      ['Full reset', 'In Settings, Game. Puts this page back the way it was the first time you opened it.']] },
+    { n: 3, day: '2026-12-22', what: [
+      ['Controllers', 'Xbox, PlayStation, Switch and most USB controllers work.'],
+      ['Automatic graphics', 'When the game lags, graphics go lower by themselves, and back up when it runs smoothly.'],
+      ['FPS counter', 'Shows how many pictures a second the game draws.'],
+      ['Pictures and clips', 'Save a picture of the game, or a clip with sound.']] },
+    { n: 2, day: '2026-12-19', what: [
+      ['Faster the second time', 'After the first time, the game starts much faster.']] },
+    { n: 1, day: '2026-12-17', what: [
+      ['Madalin Stunt Cars 3', 'The newest Madalin game, on its own page.']] }
+  ];
+  var KEY_NEWS = 'simpleProxyCurl.msc3NewsSeen';
+  function newsSeen() {
+    var v = load(KEY_NEWS);
+    if (v !== null) return +v || 0;
+    return NEWS[0].n - 1;
+  }
+  function newsRead() { store(KEY_NEWS, String(NEWS[0].n)); }
+  function drawNews() {
+    var seen = newsSeen(), months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    $('newsList').innerHTML = NEWS.map(function (e) {
+      var d = e.day.split('-');
+      return '<div class="scard"><h4>' + months[d[1] - 1] + ' ' + (+d[2]) + ', ' + d[0] + (e.n > seen ? '<span class="isnew">New</span>' : '') + '</h4>' +
+        e.what.map(function (w) { return '<div class="srow"><div class="what"><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span></div></div>'; }).join('') + '</div>';
+    }).join('');
+  }
+  $('newsBtn').addEventListener('click', function () { openSettings('news'); });
   var currentPane = 'graphics';
   function showPane(name) {
     currentPane = name;
     if (name === 'tech') srvTick();
+    if (name === 'news') { drawNews(); newsRead(); }
     document.querySelectorAll('#snav button').forEach(function (b) { b.classList.toggle('on', b.dataset.pane === name); });
     document.querySelectorAll('.spane').forEach(function (p) { p.hidden = p.dataset.pane !== name; });
   }
