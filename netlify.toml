@@ -1,8 +1,31 @@
 [build]
   publish = "."
+  # Only when a game page changed: every update here uses some of the month's credits.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- '*.html' netlify.toml"
+
+[[redirects]]
+  from = "/"
+  to = "/Madalin%20Stunt%20Cars%20(USE%20THIS%20VERSION).html"
+  status = 200
+
+[[redirects]]
+  from = "/msc3"
+  to = "/Madalin%20Stunt%20Cars%20(USE%20THIS%20VERSION).html"
+  status = 200
+
+[[redirects]]
+  from = "/msc2"
+  to = "/Madalin%20Stunt%20Cars%202.html"
+  status = 200
+
+[[redirects]]
+  from = "/mcm"
+  to = "/Madalin%20Cars%20multiplayer.html"
+  status = 200
 
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
+    Access-Control-Allow-Origin = "*"
