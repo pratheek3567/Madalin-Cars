@@ -15,6 +15,9 @@ An unofficial launcher that opens **Madalin Stunt Cars 3** with nothing else on 
 | **Graphics** | **Fastest**, **Fast**, **Normal** or **Sharp**, at the top right when the game opens, or press **Alt+G** any time. With **Auto** on, they go lower by themselves when the game lags, and back up when it runs smoothly. |
 | **FPS counter** | Bottom left: how many pictures a second the game draws. **Alt+X** hides or shows it. |
 | **Pictures and clips** | **Alt+P** saves a picture of the game. **Alt+R** records a clip with sound, up to 5 minutes, and pressing it again saves it. Both go to your downloads. |
+| **The last 30 seconds** | **Alt+J** saves what just happened as a clip. The first press turns it on; it can also be turned on or off in Settings. |
+| **The keys you press** | **Alt+K** shows small keys at the bottom left that light up while you drive. They are in your clips too. |
+| **Quiet when you leave** | No sound while you are in another tab, and it comes back when you return. **Alt+L** turns it on or off. |
 | **Settings (Alt+S)** | Graphics, pictures and clips, full screen and sound, keyboard shortcuts (change any of them, or reset them), a hide screen (**Alt+B**), suggestions to the owner, **What's new**, and **Check for updates**. |
 | **No stuck keys** | If the page loses the keyboard for a moment, held keys are let go, so the car doesn't keep braking or reversing. |
 | **Works where the game is blocked** | Opens on many networks that block game sites. |
